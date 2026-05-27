@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>TalaraMove - Zona Administrativa</title>
+
+<!-- ICONOS -->
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Segoe UI',sans-serif;
+}
+
+body{
+  background:#d9d9d9;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  padding:20px;
+}
+
+/* TELEFONO */
+
+.phone{
+  width:100%;
+  max-width:390px;
+  height:844px;
+  background:#f5f5f7;
+  border-radius:45px;
+  overflow:hidden;
+  position:relative;
+  border:8px solid #111;
+  box-shadow:0 25px 45px rgba(0,0,0,.25);
+}
+
+/* STATUS BAR */
+
+.status-bar{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  padding:18px 24px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  color:white;
+  z-index:10;
+  font-size:15px;
+  font-weight:600;
+}
+
+.status-icons{
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+
+/* HEADER */
+
+.top-section{
+  height:290px;
+  background:linear-gradient(180deg,#4f2fd3,#2b1f7d);
+  border-bottom-left-radius:38px;
+  border-bottom-right-radius:38px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding-top:40px;
+  position:relative;
+}
+
+/* ICONO */
+
+.admin-icon{
+  width:110px;
+  height:110px;
+  border-radius:30px;
+  background:rgba(255,255,255,.12);
+  backdrop-filter:blur(10px);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  margin-bottom:25px;
+  box-shadow:0 15px 35px rgba(0,0,0,.15);
+}
+
+.admin-icon .material-icons-round{
+  color:white;
+  font-size:58px;
+}
+
+/* TITULOS */
+
+.top-section h1{
+  color:white;
+  font-size:36px;
+  font-weight:700;
+  margin-bottom:10px;
+}
+
+.top-section p{
+  color:#ddd9ff;
+  font-size:17px;
+}
+
+/* CARD LOGIN */
+
+.login-card{
+  position:absolute;
+  left:18px;
+  right:18px;
+  top:255px;
+  background:white;
+  border-radius:35px;
+  padding:30px 24px;
+  box-shadow:0 20px 40px rgba(0,0,0,.10);
+}
+
+/* TEXTOS */
+
+.login-card h2{
+  text-align:center;
+  font-size:30px;
+  margin-bottom:12px;
+  color:#111;
+}
+
+.login-card .subtitle{
+  text-align:center;
+  color:#777;
+  font-size:15px;
+  line-height:1.5;
+  margin-bottom:35px;
+}
+
+/* INPUTS PIN */
+
+.pin-container{
+  display:flex;
+  justify-content:center;
+  gap:14px;
+  margin-bottom:25px;
+}
+
+.pin-input{
+  width:65px;
+  height:70px;
+  border-radius:18px;
+  border:2px solid #ececec;
+  text-align:center;
+  font-size:28px;
+  font-weight:700;
+  outline:none;
+  transition:.3s;
+}
+
+.pin-input:focus{
+  border-color:#5a33ff;
+  box-shadow:0 0 0 4px rgba(90,51,255,.10);
+}
+
+/* RECUPERAR */
+
+.forgot{
+  display:block;
+  text-align:center;
+  color:#5a33ff;
+  font-weight:600;
+  margin-bottom:30px;
+  text-decoration:none;
+  font-size:15px;
+}
+
+/* BOTON */
+
+.login-btn{
+  width:100%;
+  height:60px;
+  border:none;
+  border-radius:20px;
+  background:linear-gradient(90deg,#5a33ff,#6f4dff);
+  color:white;
+  font-size:20px;
+  font-weight:700;
+  cursor:pointer;
+  transition:.3s;
+  box-shadow:0 12px 25px rgba(90,51,255,.28);
+}
+
+.login-btn:hover{
+  transform:translateY(-2px);
+}
+
+/* MENSAJE */
+
+.security-box{
+  margin-top:28px;
+  background:#f6f4ff;
+  border-radius:24px;
+  padding:18px;
+  display:flex;
+  gap:16px;
+  align-items:flex-start;
+}
+
+.security-icon{
+  width:50px;
+  height:50px;
+  border-radius:18px;
+  background:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:#5a33ff;
+  box-shadow:0 8px 20px rgba(0,0,0,.05);
+}
+
+.security-text h3{
+  font-size:16px;
+  margin-bottom:6px;
+  color:#111;
+}
+
+.security-text p{
+  color:#666;
+  font-size:14px;
+  line-height:1.5;
+}
+
+/* VOLVER */
+
+.back-home{
+  position:absolute;
+  bottom:28px;
+  left:0;
+  width:100%;
+  text-align:center;
+}
+
+.back-home button{
+  border:none;
+  background:none;
+  color:#5a33ff;
+  font-size:18px;
+  font-weight:600;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  cursor:pointer;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:430px){
+
+  body{
+    padding:0;
+  }
+
+  .phone{
+    max-width:100%;
+    height:100vh;
+    border:none;
+    border-radius:0;
+  }
+
+  .login-card{
+    left:14px;
+    right:14px;
+  }
+
+  .pin-input{
+    width:58px;
+    height:65px;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="phone">
+
+  <!-- STATUS -->
+  <div class="status-bar">
+
+    <span>9:41</span>
+
+    <div class="status-icons">
+      <span class="material-icons-round">signal_cellular_alt</span>
+      <span class="material-icons-round">wifi</span>
+      <span class="material-icons-round">battery_full</span>
+    </div>
+
+  </div>
+
+  <!-- HEADER -->
+  <div class="top-section">
+
+    <div class="admin-icon">
+      <span class="material-icons-round">admin_panel_settings</span>
+    </div>
+
+    <h1>Zona Administrativa</h1>
+
+    <p>Acceso restringido</p>
+
+  </div>
+
+  <!-- CARD -->
+  <div class="login-card">
+
+    <h2>Ingresa tu código</h2>
+
+    <p class="subtitle">
+      Solo el personal autorizado puede acceder al panel administrativo de TalaraMove.
+    </p>
+
+    <!-- PIN -->
+    <div class="pin-container">
+
+      <input type="password" maxlength="1" class="pin-input">
+      <input type="password" maxlength="1" class="pin-input">
+      <input type="password" maxlength="1" class="pin-input">
+      <input type="password" maxlength="1" class="pin-input">
+
+    </div>
+
+    <!-- RECUPERAR -->
+    <a href="#" class="forgot">
+      ¿Olvidaste tu código?
+    </a>
+
+    <!-- BOTON -->
+    <button class="login-btn" onclick="loginAdmin()">
+      Ingresar
+    </button>
+
+    <!-- MENSAJE -->
+    <div class="security-box">
+
+      <div class="security-icon">
+        <span class="material-icons-round">verified_user</span>
+      </div>
+
+      <div class="security-text">
+
+        <h3>Acceso confidencial</h3>
+
+        <p>
+          Todas las actividades administrativas son registradas y monitoreadas en tiempo real.
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- VOLVER -->
+  <div class="back-home">
+
+    <button onclick="window.location.href='pantalla1talaramove_main.html'">
+      <span class="material-icons-round">arrow_back</span>
+      Volver al inicio
+    </button>
+
+  </div>
+
+</div>
+
+<script>
+
+/* AUTO FOCUS ENTRE INPUTS */
+
+const inputs = document.querySelectorAll(".pin-input");
+
+inputs.forEach((input, index) => {
+
+  input.addEventListener("input", () => {
+
+    if(input.value.length > 0){
+
+      if(index < inputs.length - 1){
+        inputs[index + 1].focus();
+      }
+
+    }
+
+  });
+
+});
+
+function loginAdmin(){
+
+  let code = "";
+
+  inputs.forEach(input => {
+    code += input.value;
+  });
+
+  if(code.length === 4){
+    if(code === "1234"){
+      alert("Acceso autorizado a TalaraMove");
+      window.location.href = "panel_administrativo.html";
+    } else {
+      alert("Código incorrecto, el PIN de prueba es 1234");
+      inputs.forEach(i => i.value = "");
+      inputs[0].focus();
+    }
+  }else{
+    alert("Ingresa el código completo");
+  }
+
+}
+
+</script>
+
+</body>
+</html>

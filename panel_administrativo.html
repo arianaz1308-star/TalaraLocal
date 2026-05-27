@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Panel Administrativo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="config_tarifas.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{
+    --navy:#0F1B2D;
+    --navy2:#162236;
+    --navy3:#1E3050;
+    --accent:#6C63FF;
+    --accent2:#8B5CF6;
+    --green:#10B981;
+    --amber:#F59E0B;
+    --red:#EF4444;
+    --blue:#3B82F6;
+    --surface:#1E2D42;
+    --surface2:#253348;
+    --text:#F0F4FF;
+    --text2:#94A3B8;
+    --text3:#64748B;
+    --border:rgba(148,163,184,0.12);
+    --card:rgba(30,45,66,0.9);
+    --radius:14px;
+    --radius2:10px;
+    --radius3:8px;
+  }
+  body{
+    font-family:'Plus Jakarta Sans',sans-serif;
+    background:#0A1628;
+    color:var(--text);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    padding:20px;
+  }
+  .phone-frame{
+    width:390px;
+    min-height:844px;
+    background:var(--navy);
+    border-radius:44px;
+    overflow:hidden;
+    position:relative;
+    box-shadow:0 0 0 10px #111,0 0 60px rgba(108,99,255,0.3),0 40px 80px rgba(0,0,0,0.6);
+    border:1px solid rgba(255,255,255,0.08);
+  }
+  .status-bar{
+    background:var(--navy);
+    padding:14px 28px 8px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:12px;
+    font-weight:600;
+  }
+  .status-icons{display:flex;gap:6px;align-items:center;}
+  .screen{display:none;flex-direction:column;height:100%;animation:fadeIn 0.25s ease;}
+  .screen.active{display:flex;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  .top-bar{
+    padding:16px 20px 12px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:var(--navy);
+    border-bottom:1px solid var(--border);
+    flex-shrink:0;
+  }
+  .top-bar .back-btn{
+    width:36px;height:36px;border-radius:10px;
+    background:var(--surface);border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;font-size:18px;color:var(--text2);
+    flex-shrink:0;transition:all 0.15s;
+  }
+  .top-bar .back-btn:hover{background:var(--surface2);}
+  .top-bar h2{font-size:17px;font-weight:700;flex:1;}
+  .scroll-content{
+    flex:1;overflow-y:auto;padding:16px 20px 100px;
+    scrollbar-width:none;
+  }
+  .scroll-content::-webkit-scrollbar{display:none;}
+  .bottom-nav{
+    position:absolute;bottom:0;left:0;right:0;
+    background:var(--navy2);
+    border-top:1px solid var(--border);
+    padding:10px 0 24px;
+    display:flex;justify-content:space-around;
+  }
+  .nav-item{
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    cursor:pointer;padding:4px 12px;border-radius:10px;
+    transition:all 0.15s;color:var(--text3);font-size:10px;font-weight:600;
+  }
+  .nav-item:hover{color:var(--text2);}
+  .nav-item.active{color:var(--accent);}
+  .nav-icon{font-size:22px;}
+  /* Cards */
+  .card{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:var(--radius);padding:16px;margin-bottom:12px;
+  }
+  .card-sm{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius2);padding:14px;
+  }
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+  .stat-card{
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius2);padding:14px;
+  }
+  .stat-label{font-size:11px;color:var(--text2);margin-bottom:4px;font-weight:500;}
+  .stat-value{font-size:22px;font-weight:700;font-family:'Space Grotesk',sans-serif;}
+  .stat-change{font-size:11px;margin-top:3px;}
+  .pos{color:var(--green);}
+  .neg{color:var(--red);}
+  .badge{
+    display:inline-flex;align-items:center;gap:4px;
+    padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;
+  }
+  .badge-green{background:rgba(16,185,129,0.15);color:var(--green);}
+  .badge-red{background:rgba(239,68,68,0.15);color:var(--red);}
+  .badge-amber{background:rgba(245,158,11,0.15);color:var(--amber);}
+  .badge-blue{background:rgba(59,130,246,0.15);color:var(--blue);}
+  .badge-purple{background:rgba(108,99,255,0.15);color:var(--accent);}
+  .section-title{
+    font-size:13px;font-weight:700;color:var(--text2);
+    text-transform:uppercase;letter-spacing:0.8px;
+    margin:20px 0 10px;
+  }
+  .row{display:flex;align-items:center;gap:12px;}
+  .avatar{
+    width:42px;height:42px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:15px;flex-shrink:0;
+  }
+  .icon-box{
+    width:42px;height:42px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;flex-shrink:0;
+  }
+  .divider{height:1px;background:var(--border);margin:10px 0;}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    padding:12px 20px;border-radius:var(--radius2);
+    font-size:14px;font-weight:600;cursor:pointer;
+    border:none;transition:all 0.15s;font-family:'Plus Jakarta Sans',sans-serif;
+  }
+  .btn-primary{background:var(--accent);color:#fff;}
+  .btn-primary:hover{background:#7C74FF;}
+  .btn-outline{background:transparent;border:1px solid var(--border);color:var(--text2);}
+  .btn-outline:hover{background:var(--surface);}
+  .progress-bar{
+    height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;
+  }
+  .progress-fill{height:100%;border-radius:3px;}
+  input[type=text],select{
+    width:100%;padding:10px 14px;
+    background:var(--surface);border:1px solid var(--border);
+    border-radius:var(--radius3);color:var(--text);font-size:14px;
+    font-family:'Plus Jakarta Sans',sans-serif;outline:none;
+    transition:border 0.15s;
+  }
+  input[type=text]:focus,select:focus{border-color:var(--accent);}
+  select option{background:var(--navy2);}
+  .stars{color:var(--amber);font-size:13px;letter-spacing:1px;}
+  .tag{
+    display:inline-block;padding:2px 8px;border-radius:6px;
+    font-size:11px;font-weight:600;
+  }
+  /* Charts */
+  .bar-chart{display:flex;align-items:flex-end;gap:8px;height:80px;margin:12px 0;}
+  .bar{
+    flex:1;border-radius:4px 4px 0 0;transition:opacity 0.2s;cursor:pointer;
+    position:relative;min-width:0;
+  }
+  .bar:hover{opacity:0.8;}
+  .chart-labels{display:flex;gap:8px;}
+  .chart-labels span{flex:1;text-align:center;font-size:10px;color:var(--text3);}
+  /* Donut */
+  .donut-wrap{display:flex;align-items:center;gap:20px;}
+  .legend-item{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+  .legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .modal-overlay{
+    position:absolute;inset:0;background:rgba(10,22,40,0.85);
+    z-index:100;display:none;align-items:center;justify-content:center;
+    padding:20px;animation:fadeIn 0.2s;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:var(--navy2);border:1px solid var(--border);
+    border-radius:20px;padding:20px;width:100%;max-height:80vh;
+    overflow-y:auto;
+  }
+  .modal h3{font-size:16px;font-weight:700;margin-bottom:14px;}
+  .close-btn{
+    position:absolute;top:16px;right:16px;
+    width:32px;height:32px;border-radius:50%;
+    background:var(--surface);border:1px solid var(--border);
+    cursor:pointer;font-size:18px;color:var(--text2);
+    display:flex;align-items:center;justify-content:center;
+  }
+</style>
+</head>
+<body>
+<div class="phone-frame">
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <span style="font-size:13px;font-weight:700;">9:41</span>
+    <div class="status-icons">
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><rect x="0" y="3" width="3" height="9" rx="1" fill="white" opacity=".4"/><rect x="4.5" y="2" width="3" height="10" rx="1" fill="white" opacity=".6"/><rect x="9" y="0" width="3" height="12" rx="1" fill="white"/><rect x="13.5" y="0" width="2.5" height="12" rx="1" fill="white"/></svg>
+      <svg width="16" height="12" viewBox="0 0 20 16" fill="none"><path d="M10 2.5C7.1 2.5 4.5 3.7 2.6 5.6L0.9 3.9C3.3 1.5 6.5 0 10 0s6.7 1.5 9.1 3.9L17.4 5.6C15.5 3.7 12.9 2.5 10 2.5z" fill="white"/><path d="M10 7.5C8.2 7.5 6.6 8.2 5.4 9.4L3.7 7.7C5.4 6 7.6 5 10 5s4.6 1 6.3 2.7L14.6 9.4C13.4 8.2 11.8 7.5 10 7.5z" fill="white" opacity=".8"/><circle cx="10" cy="13" r="2" fill="white"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="22" height="11" rx="3.5" stroke="white" stroke-opacity=".35"/><rect x="1.5" y="1.5" width="18" height="9" rx="2.5" fill="white"/><path d="M23 4v4a2 2 0 000-4z" fill="white" opacity=".4"/></svg>
+    </div>
+  </div>
+
+  <!-- ====== SCREEN: DASHBOARD ====== -->
+  <div class="screen active" id="screen-dashboard">
+    <div style="padding:16px 20px 12px;background:var(--navy);border-bottom:1px solid var(--border);">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <p style="font-size:12px;color:var(--text2);margin-bottom:2px;">Panel Administrativo</p>
+          <h1 style="font-size:20px;font-weight:700;">Bienvenido, Admin 👋</h1>
+        </div>
+        <div style="width:40px;height:40px;border-radius:12px;background:rgba(239,68,68,0.15);display:flex;align-items:center;justify-content:center;cursor:pointer;" onclick="showLogout()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px;">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:8px;flex:1;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span style="font-size:13px;color:var(--text2);">Hoy, 16 may 2026</span>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:6px;">
+          <span style="font-size:13px;color:var(--text2);">Todos</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-content">
+      <div class="stat-grid">
+        <div class="stat-card" onclick="navigate('viajes')">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <p class="stat-label">Viajes realizados</p>
+            <div class="icon-box" style="background:rgba(108,99,255,0.15);width:32px;height:32px;border-radius:8px;font-size:16px;">🚌</div>
+          </div>
+          <p class="stat-value" style="color:var(--accent);">128</p>
+          <p class="stat-change pos">+12.5% vs ayer</p>
+        </div>
+        <div class="stat-card" onclick="navigate('usuarios')">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <p class="stat-label">Usuarios</p>
+            <div class="icon-box" style="background:rgba(59,130,246,0.15);width:32px;height:32px;border-radius:8px;font-size:16px;">👤</div>
+          </div>
+          <p class="stat-value" style="color:var(--blue);">342</p>
+          <p class="stat-change pos">+8.2% vs ayer</p>
+        </div>
+        <div class="stat-card" onclick="navigate('conductores')">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <p class="stat-label">Conductores activos</p>
+            <div class="icon-box" style="background:rgba(16,185,129,0.15);width:32px;height:32px;border-radius:8px;font-size:16px;">🎯</div>
+          </div>
+          <p class="stat-value" style="color:var(--green);">56</p>
+          <p class="stat-change pos">+5.1% vs ayer</p>
+        </div>
+        <div class="stat-card" onclick="navigate('reportes')">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <p class="stat-label">Ingresos totales</p>
+            <div class="icon-box" style="background:rgba(245,158,11,0.15);width:32px;height:32px;border-radius:8px;font-size:16px;">💰</div>
+          </div>
+          <p class="stat-value" style="color:var(--amber);font-size:16px;">S/3,860</p>
+          <p class="stat-change pos">+14.3% vs ayer</p>
+        </div>
+      </div>
+
+      <p class="section-title">Actividad reciente</p>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="row" style="padding:14px 16px;cursor:pointer;" onclick="navigate('viajes')">
+          <div class="icon-box" style="background:rgba(108,99,255,0.15);">🚌</div>
+          <div style="flex:1;">
+            <p style="font-size:14px;font-weight:600;">Nuevo viaje completado</p>
+            <p style="font-size:12px;color:var(--text2);">Talara → Negritos</p>
+          </div>
+          <div style="text-align:right;">
+            <p style="font-size:12px;color:var(--text2);">09:30 a.m.</p>
+            <span class="badge badge-green">✓</span>
+          </div>
+        </div>
+        <div class="divider" style="margin:0 16px;"></div>
+        <div class="row" style="padding:14px 16px;cursor:pointer;" onclick="navigate('usuarios')">
+          <div class="icon-box" style="background:rgba(59,130,246,0.15);">👤</div>
+          <div style="flex:1;">
+            <p style="font-size:14px;font-weight:600;">Nuevo usuario registrado</p>
+            <p style="font-size:12px;color:var(--text2);">juan.perez@email.com</p>
+          </div>
+          <div style="text-align:right;">
+            <p style="font-size:12px;color:var(--text2);">09:15 a.m.</p>
+            <span class="badge badge-blue">Nuevo</span>
+          </div>
+        </div>
+        <div class="divider" style="margin:0 16px;"></div>
+        <div class="row" style="padding:14px 16px;cursor:pointer;" onclick="navigate('reportes')">
+          <div class="icon-box" style="background:rgba(16,185,129,0.15);">💳</div>
+          <div style="flex:1;">
+            <p style="font-size:14px;font-weight:600;">Pago recibido</p>
+            <p style="font-size:12px;color:var(--text2);">S/ 28.50 · Tarjeta</p>
+          </div>
+          <div style="text-align:right;">
+            <p style="font-size:12px;color:var(--text2);">09:10 a.m.</p>
+            <span class="badge badge-green">✓</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="section-title">Resumen semanal</p>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+          <p style="font-size:14px;font-weight:600;">Viajes por día</p>
+          <span style="font-size:12px;color:var(--accent);font-weight:600;">Esta semana</span>
+        </div>
+        <div class="bar-chart">
+          <div class="bar" style="height:55%;background:linear-gradient(180deg,var(--accent),rgba(108,99,255,0.4));"></div>
+          <div class="bar" style="height:70%;background:linear-gradient(180deg,var(--accent),rgba(108,99,255,0.4));"></div>
+          <div class="bar" style="height:45%;background:linear-gradient(180deg,var(--accent),rgba(108,99,255,0.4));"></div>
+          <div class="bar" style="height:85%;background:linear-gradient(180deg,var(--accent),rgba(108,99,255,0.4));"></div>
+          <div class="bar" style="height:65%;background:linear-gradient(180deg,var(--accent),rgba(108,99,255,0.4));"></div>
+          <div class="bar" style="height:90%;background:var(--green);box-shadow:0 0 10px rgba(16,185,129,0.4);"></div>
+          <div class="bar" style="height:75%;background:linear-gradient(180deg,var(--accent),rgba(108,99,255,0.4));"></div>
+        </div>
+        <div class="chart-labels">
+          <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+        <div class="card" style="margin:0;cursor:pointer;" onclick="navigate('conductores')">
+          <p style="font-size:12px;color:var(--text2);margin-bottom:6px;">Rating promedio</p>
+          <p style="font-size:20px;font-weight:700;color:var(--amber);">4.7 ⭐</p>
+          <p style="font-size:11px;color:var(--text3);margin-top:2px;">Conductores</p>
+        </div>
+        <div class="card" style="margin:0;cursor:pointer;" onclick="showAlert('Tiempo promedio: 23 min por viaje')">
+          <p style="font-size:12px;color:var(--text2);margin-bottom:6px;">Tiempo prom.</p>
+          <p style="font-size:20px;font-weight:700;color:var(--blue);">23 min</p>
+          <p style="font-size:11px;color:var(--text3);margin-top:2px;">Por viaje</p>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item active" onclick="navigate('dashboard')"><span class="nav-icon">🏠</span>Dashboard</div>
+      <div class="nav-item" onclick="navigate('viajes')"><span class="nav-icon">🚌</span>Viajes</div>
+      <div class="nav-item" onclick="navigate('usuarios')"><span class="nav-icon">👥</span>Usuarios</div>
+      <div class="nav-item" onclick="navigate('conductores')"><span class="nav-icon">🎯</span>Conductores</div>
+      <div class="nav-item" onclick="navigate('reportes')"><span class="nav-icon">📊</span>Reportes</div>
+    </div>
+  </div>
+
+  <!-- ====== SCREEN: VIAJES ====== -->
+  <div class="screen" id="screen-viajes">
+    <div class="top-bar">
+      <div class="back-btn" onclick="navigate('dashboard')">←</div>
+      <h2>Gestión de Viajes</h2>
+      <span class="badge badge-green" style="font-size:12px;">Hoy</span>
+    </div>
+    <div class="scroll-content">
+      <!-- KPIs Viajes -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;">
+        <div class="stat-card" style="text-align:center;">
+          <p class="stat-label" style="text-align:center;">Total</p>
+          <p class="stat-value" style="font-size:20px;color:var(--accent);">128</p>
+        </div>
+        <div class="stat-card" style="text-align:center;">
+          <p class="stat-label" style="text-align:center;">En curso</p>
+          <p class="stat-value" style="font-size:20px;color:var(--green);">7</p>
+        </div>
+        <div class="stat-card" style="text-align:center;">
+          <p class="stat-label" style="text-align:center;">Cancelados</p>
+          <p class="stat-value" style="font-size:20px;color:var(--red);">4</p>
+        </div>
+      </div>
+
+      <!-- Ingresos del día -->
+      <div class="card" style="background:linear-gradient(135deg,rgba(108,99,255,0.2),rgba(139,92,246,0.1));border-color:rgba(108,99,255,0.3);">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <p style="font-size:13px;color:var(--text2);margin-bottom:4px;">Ingresos del día</p>
+            <p style="font-size:28px;font-weight:700;font-family:'Space Grotesk',sans-serif;">S/ 1,240<span style="font-size:16px;color:var(--text2);">.50</span></p>
+            <span class="badge badge-green" style="margin-top:6px;">+18.3% vs ayer</span>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-size:36px;margin-bottom:4px;">📈</div>
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text2);margin-bottom:5px;">
+            <span>Meta diaria</span><span>82%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:82%;background:linear-gradient(90deg,var(--accent),var(--green));"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estadísticas por hora -->
+      <p class="section-title">Viajes por hora (hoy)</p>
+      <div class="card">
+        <div class="bar-chart" style="height:90px;">
+          <div class="bar" style="height:30%;background:rgba(108,99,255,0.5);"></div>
+          <div class="bar" style="height:20%;background:rgba(108,99,255,0.5);"></div>
+          <div class="bar" style="height:50%;background:rgba(108,99,255,0.5);"></div>
+          <div class="bar" style="height:75%;background:rgba(108,99,255,0.5);"></div>
+          <div class="bar" style="height:90%;background:var(--accent);"></div>
+          <div class="bar" style="height:80%;background:rgba(108,99,255,0.5);"></div>
+          <div class="bar" style="height:60%;background:rgba(108,99,255,0.5);"></div>
+          <div class="bar" style="height:45%;background:rgba(108,99,255,0.5);"></div>
+        </div>
+        <div class="chart-labels">
+          <span>6am</span><span>7am</span><span>8am</span><span>9am</span><span>10am</span><span>11am</span><span>12pm</span><span>1pm</span>
+        </div>
+        <p style="font-size:12px;color:var(--text3);text-align:center;margin-top:8px;">Pico máximo: 10:00 – 10:30 am · 18 viajes</p>
+      </div>
+
+      <!-- Rutas más populares -->
+      <p class="section-title">Rutas más populares</p>
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="showRouteDetail('Talara → Negritos',42,'S/ 420','4.8')">
+          <div style="font-size:22px;">#1</div>
+          <div style="flex:1;">
+            <p style="font-size:14px;font-weight:600;">Talara → Negritos</p>
+            <div style="margin-top:6px;">
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:3px;"><span>42 viajes</span><span>35%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:85%;background:var(--accent);"></div></div>
+            </div>
+          </div>
+          <span style="font-size:13px;color:var(--green);font-weight:700;">S/ 420</span>
+        </div>
+        <div class="divider" style="margin:0;"></div>
+        <div style="padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="showRouteDetail('Piura → Paita',29,'S/ 310','4.6')">
+          <div style="font-size:22px;">#2</div>
+          <div style="flex:1;">
+            <p style="font-size:14px;font-weight:600;">Piura → Paita</p>
+            <div style="margin-top:6px;">
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:3px;"><span>29 viajes</span><span>23%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:59%;background:var(--blue);"></div></div>
+            </div>
+          </div>
+          <span style="font-size:13px;color:var(--green);font-weight:700;">S/ 310</span>
+        </div>
+        <div class="divider" style="margin:0;"></div>
+        <div style="padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;" onclick="showRouteDetail('Sullana → Piura',21,'S/ 215','4.5')">
+          <div style="font-size:22px;">#3</div>
+          <div style="flex:1;">
+            <p style="font-size:14px;font-weight:600;">Sullana → Piura</p>
+            <div style="margin-top:6px;">
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:3px;"><span>21 viajes</span><span>16%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:43%;background:var(--green);"></div></div>
+            </div>
+          </div>
+          <span style="font-size:13px;color:var(--green);font-weight:700;">S/ 215</span>
+        </div>
+      </div>
+
+      <!-- Lista viajes recientes -->
+      <p class="section-title">Viajes recientes</p>
+      <div id="viajes-list"></div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="navigate('dashboard')"><span class="nav-icon">🏠</span>Dashboard</div>
+      <div class="nav-item active" onclick="navigate('viajes')"><span class="nav-icon">🚌</span>Viajes</div>
+      <div class="nav-item" onclick="navigate('usuarios')"><span class="nav-icon">👥</span>Usuarios</div>
+      <div class="nav-item" onclick="navigate('conductores')"><span class="nav-icon">🎯</span>Conductores</div>
+      <div class="nav-item" onclick="navigate('reportes')"><span class="nav-icon">📊</span>Reportes</div>
+    </div>
+  </div>
+
+  <!-- ====== SCREEN: USUARIOS ====== -->
+  <div class="screen" id="screen-usuarios">
+    <div class="top-bar">
+      <div class="back-btn" onclick="navigate('dashboard')">←</div>
+      <h2>Usuarios</h2>
+      <span class="badge badge-blue">342 total</span>
+    </div>
+    <div class="scroll-content">
+      <!-- Búsqueda -->
+      <div style="position:relative;margin-bottom:14px;">
+        <input type="text" id="user-search" placeholder="🔍  Buscar usuario..." oninput="filterUsers()">
+      </div>
+
+      <!-- KPIs -->
+      <div class="stat-grid" style="margin-bottom:16px;">
+        <div class="stat-card">
+          <p class="stat-label">Activos hoy</p>
+          <p class="stat-value" style="color:var(--green);">89</p>
+          <p class="stat-change pos">+12 nuevos</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Rating promedio</p>
+          <p class="stat-value" style="color:var(--amber);">4.6 ⭐</p>
+          <p class="stat-change" style="color:var(--text3);">De 342 reseñas</p>
+        </div>
+      </div>
+
+      <!-- Satisfacción -->
+      <div class="card" style="margin-bottom:16px;">
+        <p style="font-size:14px;font-weight:600;margin-bottom:12px;">Distribución de reseñas</p>
+        <div id="ratings-bars"></div>
+      </div>
+
+      <!-- Tabs -->
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button class="btn btn-primary" id="tab-todos" onclick="setUserTab('todos')" style="flex:1;padding:8px 10px;font-size:13px;">Todos</button>
+        <button class="btn btn-outline" id="tab-resenias" onclick="setUserTab('resenias')" style="flex:1;padding:8px 10px;font-size:13px;">Reseñas</button>
+        <button class="btn btn-outline" id="tab-alertas" onclick="setUserTab('alertas')" style="flex:1;padding:8px 10px;font-size:13px;">Alertas</button>
+      </div>
+
+      <div id="users-list"></div>
+      <div id="reviews-list" style="display:none;"></div>
+      <div id="alerts-list" style="display:none;"></div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="navigate('dashboard')"><span class="nav-icon">🏠</span>Dashboard</div>
+      <div class="nav-item" onclick="navigate('viajes')"><span class="nav-icon">🚌</span>Viajes</div>
+      <div class="nav-item active" onclick="navigate('usuarios')"><span class="nav-icon">👥</span>Usuarios</div>
+      <div class="nav-item" onclick="navigate('conductores')"><span class="nav-icon">🎯</span>Conductores</div>
+      <div class="nav-item" onclick="navigate('reportes')"><span class="nav-icon">📊</span>Reportes</div>
+    </div>
+  </div>
+
+  <!-- ====== SCREEN: CONDUCTORES ====== -->
+  <div class="screen" id="screen-conductores">
+    <div class="top-bar">
+      <div class="back-btn" onclick="navigate('dashboard')">←</div>
+      <h2>Conductores</h2>
+      <span class="badge badge-purple">56 activos</span>
+    </div>
+    <div class="scroll-content">
+      <!-- Búsqueda -->
+      <div style="position:relative;margin-bottom:14px;">
+        <input type="text" id="driver-search" placeholder="🔍  Buscar conductor..." oninput="filterDrivers()">
+      </div>
+
+      <!-- Filtro -->
+      <div style="display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;">
+        <button class="btn btn-primary" onclick="filterDriverStatus('todos')" id="drvf-todos" style="white-space:nowrap;padding:7px 14px;font-size:12px;flex-shrink:0;">Todos</button>
+        <button class="btn btn-outline" onclick="filterDriverStatus('activo')" id="drvf-activo" style="white-space:nowrap;padding:7px 14px;font-size:12px;flex-shrink:0;">Activos</button>
+        <button class="btn btn-outline" onclick="filterDriverStatus('alerta')" id="drvf-alerta" style="white-space:nowrap;padding:7px 14px;font-size:12px;flex-shrink:0;">Con alertas</button>
+        <button class="btn btn-outline" onclick="filterDriverStatus('inactivo')" id="drvf-inactivo" style="white-space:nowrap;padding:7px 14px;font-size:12px;flex-shrink:0;">Inactivos</button>
+      </div>
+
+      <div id="drivers-list"></div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="navigate('dashboard')"><span class="nav-icon">🏠</span>Dashboard</div>
+      <div class="nav-item" onclick="navigate('viajes')"><span class="nav-icon">🚌</span>Viajes</div>
+      <div class="nav-item" onclick="navigate('usuarios')"><span class="nav-icon">👥</span>Usuarios</div>
+      <div class="nav-item active" onclick="navigate('conductores')"><span class="nav-icon">🎯</span>Conductores</div>
+      <div class="nav-item" onclick="navigate('reportes')"><span class="nav-icon">📊</span>Reportes</div>
+    </div>
+  </div>
+
+  <!-- ====== SCREEN: REPORTES ====== -->
+  <div class="screen" id="screen-reportes">
+    <div class="top-bar">
+      <div class="back-btn" onclick="navigate('dashboard')">←</div>
+      <h2>Reportes y Estadísticas</h2>
+    </div>
+    <div class="scroll-content">
+      <!-- Selector periodo -->
+      <div style="display:flex;gap:8px;margin-bottom:16px;">
+        <button class="btn btn-primary" id="rp-dia" onclick="setPeriod('dia')" style="flex:1;padding:8px;font-size:13px;">Día</button>
+        <button class="btn btn-outline" id="rp-semana" onclick="setPeriod('semana')" style="flex:1;padding:8px;font-size:13px;">Semana</button>
+        <button class="btn btn-outline" id="rp-mes" onclick="setPeriod('mes')" style="flex:1;padding:8px;font-size:13px;">Mes</button>
+        <button class="btn btn-outline" id="rp-anio" onclick="setPeriod('anio')" style="flex:1;padding:8px;font-size:13px;">Año</button>
+      </div>
+
+      <!-- Ingresos principales -->
+      <div class="card" style="background:linear-gradient(135deg,rgba(16,185,129,0.15),rgba(59,130,246,0.1));border-color:rgba(16,185,129,0.25);">
+        <p style="font-size:13px;color:var(--text2);margin-bottom:4px;" id="rp-label">Ingresos del día</p>
+        <p style="font-size:32px;font-weight:700;font-family:'Space Grotesk',sans-serif;" id="rp-main-value">S/ 1,240</p>
+        <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+          <span class="badge badge-green" id="rp-change">+18.3% vs ayer</span>
+          <span style="font-size:12px;color:var(--text2);align-self:center;" id="rp-sub">Meta: S/ 1,500</span>
+        </div>
+        <div style="margin-top:12px;">
+          <div class="progress-bar">
+            <div class="progress-fill" id="rp-progress" style="width:82%;background:linear-gradient(90deg,var(--green),var(--blue));"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Métricas secundarias -->
+      <div class="stat-grid" style="margin-top:12px;">
+        <div class="stat-card">
+          <p class="stat-label" id="rm1-label">Ticket promedio</p>
+          <p class="stat-value" style="color:var(--blue);font-size:18px;" id="rm1-val">S/ 9.69</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label" id="rm2-label">Cancelaciones</p>
+          <p class="stat-value" style="color:var(--red);font-size:18px;" id="rm2-val">3.1%</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label" id="rm3-label">Conductores activos</p>
+          <p class="stat-value" style="color:var(--green);font-size:18px;" id="rm3-val">56</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label" id="rm4-label">Satisfacción</p>
+          <p class="stat-value" style="color:var(--amber);font-size:18px;" id="rm4-val">4.7 ⭐</p>
+        </div>
+      </div>
+
+      <!-- Gráfico de ingresos -->
+      <p class="section-title">Evolución de ingresos</p>
+      <div class="card">
+        <div class="bar-chart" style="height:100px;" id="income-chart">
+          <div class="bar" style="height:60%;background:linear-gradient(180deg,var(--green),rgba(16,185,129,0.3));"></div>
+          <div class="bar" style="height:75%;background:linear-gradient(180deg,var(--green),rgba(16,185,129,0.3));"></div>
+          <div class="bar" style="height:55%;background:linear-gradient(180deg,var(--green),rgba(16,185,129,0.3));"></div>
+          <div class="bar" style="height:90%;background:linear-gradient(180deg,var(--green),rgba(16,185,129,0.3));"></div>
+          <div class="bar" style="height:70%;background:linear-gradient(180deg,var(--green),rgba(16,185,129,0.3));"></div>
+          <div class="bar" style="height:100%;background:var(--green);box-shadow:0 0 12px rgba(16,185,129,0.5);"></div>
+          <div class="bar" style="height:82%;background:linear-gradient(180deg,var(--green),rgba(16,185,129,0.3));"></div>
+        </div>
+        <div class="chart-labels" id="chart-day-labels">
+          <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+        </div>
+      </div>
+
+      <!-- Métodos de pago -->
+      <p class="section-title">Métodos de pago</p>
+      <div class="card">
+        <div id="payment-methods"></div>
+      </div>
+
+      <!-- Top rutas por ingreso -->
+      <p class="section-title">Rutas más rentables</p>
+      <div class="card" style="padding:0;overflow:hidden;" id="top-routes-report"></div>
+
+      <!-- Proyección -->
+      <p class="section-title">Proyección mensual</p>
+      <div class="card" style="background:linear-gradient(135deg,rgba(108,99,255,0.15),rgba(59,130,246,0.08));border-color:rgba(108,99,255,0.3);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <p style="font-size:14px;font-weight:600;">Mayo 2026</p>
+          <span class="badge badge-purple">16 / 31 días</span>
+        </div>
+        <p style="font-size:28px;font-weight:700;font-family:'Space Grotesk',sans-serif;">S/ 19,840</p>
+        <p style="font-size:13px;color:var(--text2);margin-top:4px;">Proyectado: <span style="color:var(--accent);font-weight:600;">S/ 38,400</span> al fin de mes</p>
+        <div style="margin-top:12px;">
+          <div class="progress-bar">
+            <div class="progress-fill" style="width:52%;background:linear-gradient(90deg,var(--accent),var(--blue));"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:4px;"><span>0</span><span>52% del mes</span><span>S/ 38,400</span></div>
+        </div>
+      </div>
+
+      <!-- Exportar -->
+      <button class="btn btn-primary" style="width:100%;margin-top:8px;" onclick="showAlert('📥 Reporte exportado exitosamente como PDF')">
+        📥 Exportar reporte completo
+      </button>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="navigate('dashboard')"><span class="nav-icon">🏠</span>Dashboard</div>
+      <div class="nav-item" onclick="navigate('viajes')"><span class="nav-icon">🚌</span>Viajes</div>
+      <div class="nav-item" onclick="navigate('usuarios')"><span class="nav-icon">👥</span>Usuarios</div>
+      <div class="nav-item" onclick="navigate('conductores')"><span class="nav-icon">🎯</span>Conductores</div>
+      <div class="nav-item active" onclick="navigate('reportes')"><span class="nav-icon">📊</span>Reportes</div>
+    </div>
+  </div>
+
+  <!-- ====== SCREEN: TARIFAS CRUD ====== -->
+  <div class="screen" id="screen-tarifas">
+    <div class="top-bar">
+      <div class="back-btn" onclick="navigate('dashboard')">←</div>
+      <h2>Gestionar Tarifas</h2>
+      <span class="badge badge-amber" id="tarifa-type-badge">Normal</span>
+    </div>
+    <div class="scroll-content">
+      <div class="card" style="background:linear-gradient(135deg,rgba(245,158,11,0.15),rgba(245,158,11,0.05));border-color:rgba(245,158,11,0.3);">
+        <p style="font-size:13px;color:var(--text2);margin-bottom:4px;">Horario actual detectado</p>
+        <p style="font-size:18px;font-weight:700;" id="admin-horario-label">☀️ Normal (6:00 - 22:00)</p>
+        <p style="font-size:12px;color:var(--text3);margin-top:6px;">Las tarifas se actualizan automáticamente según la hora del dispositivo</p>
+      </div>
+
+      <p class="section-title">Tarifas por Horario</p>
+      <div class="card">
+        <p style="font-size:13px;font-weight:700;color:var(--amber);margin-bottom:12px;">☀️ Horario Normal (6:00 – 22:00)</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="card-sm"><p style="font-size:11px;color:var(--text2);">Negritos</p><p style="font-size:18px;font-weight:700;color:var(--green);">S/ 3</p></div>
+          <div class="card-sm"><p style="font-size:11px;color:var(--text2);">Lobitos</p><p style="font-size:18px;font-weight:700;color:var(--green);">S/ 7</p></div>
+          <div class="card-sm"><p style="font-size:11px;color:var(--text2);">El Alto</p><p style="font-size:18px;font-weight:700;color:var(--green);">S/ 8</p></div>
+          <div class="card-sm"><p style="font-size:11px;color:var(--text2);">Los Órganos</p><p style="font-size:18px;font-weight:700;color:var(--green);">S/ 9</p></div>
+        </div>
+      </div>
+      <div class="card">
+        <p style="font-size:13px;font-weight:700;color:var(--blue);margin-bottom:12px;">🌙 Horario Nocturno (22:01 – 23:59)</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="card-sm"><p style="font-size:11px;color:var(--text2);">Negritos</p><p style="font-size:18px;font-weight:700;color:var(--blue);">S/ 5</p></div>
+          <div class="card-sm"><p style="font-size:11px;color:var(--text2);">Lobitos</p><p style="font-size:18px;font-weight:700;color:var(--blue);">S/ 12</p></div>
+          <div class="card-sm"><p style="font-size:11px;color:var(--text2);">El Alto</p><p style="font-size:18px;font-weight:700;color:var(--blue);">S/ 14</p></div>
+          <div class="card-sm"><p style="font-size:11px;color:var(--text2);">Los Órganos</p><p style="font-size:18px;font-weight:700;color:var(--blue);">S/ 16</p></div>
+        </div>
+      </div>
+      <div class="card">
+        <p style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:12px;">🌑 Horario Madrugada (00:00 – 5:59)</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div class="card-sm"><p style="font-size:11px;color:var(--text2);">Negritos</p><p style="font-size:18px;font-weight:700;color:var(--accent);">S/ 7</p></div>
+          <div class="card-sm"><p style="font-size:11px;color:var(--text2);">Lobitos</p><p style="font-size:18px;font-weight:700;color:var(--accent);">S/ 20</p></div>
+          <div class="card-sm"><p style="font-size:11px;color:var(--text2);">El Alto</p><p style="font-size:18px;font-weight:700;color:var(--accent);">S/ 20</p></div>
+          <div class="card-sm"><p style="font-size:11px;color:var(--text2);">Los Órganos</p><p style="font-size:18px;font-weight:700;color:var(--accent);">S/ 20</p></div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" style="width:100%;margin-top:8px;" onclick="showAlert('✅ Tarifas guardadas exitosamente. Los cambios se reflejan en tiempo real.')">
+        💾 Guardar cambios de tarifas
+      </button>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="navigate('dashboard')"><span class="nav-icon">🏠</span>Dashboard</div>
+      <div class="nav-item" onclick="navigate('viajes')"><span class="nav-icon">🚌</span>Viajes</div>
+      <div class="nav-item active" onclick="navigate('tarifas')"><span class="nav-icon">💰</span>Tarifas</div>
+      <div class="nav-item" onclick="navigate('ia')"><span class="nav-icon">🤖</span>IA</div>
+      <div class="nav-item" onclick="navigate('reportes')"><span class="nav-icon">📊</span>Reportes</div>
+    </div>
+  </div>
+
+  <!-- ====== SCREEN: ENTRENAR IA ====== -->
+  <div class="screen" id="screen-ia">
+    <div class="top-bar">
+      <div class="back-btn" onclick="navigate('dashboard')">←</div>
+      <h2>Entrenar IA</h2>
+      <span class="badge badge-purple">Neural</span>
+    </div>
+    <div class="scroll-content">
+      <div class="card" style="background:linear-gradient(135deg,rgba(108,99,255,0.15),rgba(139,92,246,0.1));border-color:rgba(108,99,255,0.3);">
+        <p style="font-size:14px;font-weight:700;margin-bottom:8px;">🧠 Red Neuronal TalaraMove</p>
+        <p style="font-size:12px;color:var(--text2);line-height:1.5;">La IA aprende de las preguntas y respuestas que agregas aquí. Entrena al asistente con respuestas contextuales sobre rutas, horarios y tarifas.</p>
+      </div>
+
+      <p class="section-title">Agregar nueva pregunta</p>
+      <div class="card">
+        <label style="font-size:12px;color:var(--text2);display:block;margin-bottom:6px;">Pregunta del usuario</label>
+        <input type="text" id="ia-pregunta" placeholder="Ej: ¿A qué hora sale el último bus a Lobitos?" style="margin-bottom:12px;">
+        <label style="font-size:12px;color:var(--text2);display:block;margin-bottom:6px;">Respuesta de la IA</label>
+        <input type="text" id="ia-respuesta" placeholder="Ej: El último bus a Lobitos sale a las 10:00 PM." style="margin-bottom:12px;">
+        <label style="font-size:12px;color:var(--text2);display:block;margin-bottom:6px;">Categoría</label>
+        <select id="ia-categoria" style="margin-bottom:14px;">
+          <option value="rutas">🛣️ Rutas</option>
+          <option value="tarifas">💰 Tarifas</option>
+          <option value="horarios">🕐 Horarios</option>
+          <option value="general">📋 General</option>
+        </select>
+        <button class="btn btn-primary" style="width:100%;" onclick="addIAEntry()">➕ Agregar al entrenamiento</button>
+      </div>
+
+      <p class="section-title">Entrenamiento activo</p>
+      <div id="ia-entries-list"></div>
+    </div>
+    <div class="bottom-nav">
+      <div class="nav-item" onclick="navigate('dashboard')"><span class="nav-icon">🏠</span>Dashboard</div>
+      <div class="nav-item" onclick="navigate('viajes')"><span class="nav-icon">🚌</span>Viajes</div>
+      <div class="nav-item" onclick="navigate('tarifas')"><span class="nav-icon">💰</span>Tarifas</div>
+      <div class="nav-item active" onclick="navigate('ia')"><span class="nav-icon">🤖</span>IA</div>
+      <div class="nav-item" onclick="navigate('reportes')"><span class="nav-icon">📊</span>Reportes</div>
+    </div>
+  </div>
+
+  <!-- MODALS -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+    <div class="modal" id="modal-content" style="position:relative;"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" style="position:absolute;bottom:100px;left:20px;right:20px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;font-size:13px;font-weight:500;display:none;z-index:200;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,0.3);"></div>
+</div>
+
+<script>
+const DRIVERS = [
+  {id:1,name:'Carlos Mendoza',dni:'40123456',email:'carlos.m@gmail.com',phone:'951234567',plate:'ABC-123',rating:4.8,trips:247,status:'activo',culaboral:'Sin problemas',complaints:0,reviews:[{user:'María G.',text:'Excelente servicio, muy puntual',stars:5},{user:'Juan P.',text:'Buen conductor, cómodo',stars:5}]},
+  {id:2,name:'Luis Ríos',dni:'41234567',email:'luis.rios@gmail.com',phone:'952345678',plate:'DEF-456',rating:4.2,trips:189,status:'activo',culaboral:'Sin problemas',complaints:1,reviews:[{user:'Ana L.',text:'Llegó tarde pero fue amable',stars:4},{user:'Pedro S.',text:'Regular, podría mejorar',stars:3}]},
+  {id:3,name:'Roberto Flores',dni:'42345678',email:'rflores@gmail.com',phone:'953456789',plate:'GHI-789',rating:3.1,trips:98,status:'alerta',culaboral:'⚠️ Antecedentes verificados',complaints:5,reviews:[{user:'Carmen V.',text:'Muy mal servicio, llegó tarde',stars:2},{user:'José R.',text:'Pésimo trato, denuncio',stars:1}]},
+  {id:4,name:'Ana Torres',dni:'43456789',email:'ana.torres@gmail.com',phone:'954567890',plate:'JKL-012',rating:4.9,trips:312,status:'activo',culaboral:'Sin problemas',complaints:0,reviews:[{user:'Luis M.',text:'La mejor conductora!',stars:5},{user:'Rosa P.',text:'Siempre puntual y amable',stars:5}]},
+  {id:5,name:'Marco Silva',dni:'44567890',email:'marco.s@gmail.com',phone:'955678901',plate:'MNO-345',rating:2.8,trips:45,status:'inactivo',culaboral:'⛔ Problema legal pendiente',complaints:8,reviews:[{user:'Elena C.',text:'Conductor peligroso',stars:1},{user:'David R.',text:'Denuncié a la policía',stars:1}]},
+];
+
+const USERS = [
+  {id:1,name:'Juan Pérez',email:'juan.perez@email.com',trips:23,rating:5.0,joined:'Ene 2026',status:'activo',reviews:[{driver:'Carlos M.',route:'Talara→Negritos',text:'Excelente app, muy cómodo',stars:5,date:'15 may'},{driver:'Ana T.',route:'Piura→Paita',text:'Muy bueno el servicio',stars:5,date:'10 may'}]},
+  {id:2,name:'María García',email:'maria.garcia@email.com',trips:45,rating:4.8,joined:'Feb 2026',status:'activo',reviews:[{driver:'Luis R.',route:'Sullana→Piura',text:'Llegó 5 min tarde pero ok',stars:4,date:'14 may'},{driver:'Carlos M.',route:'Talara→Negritos',text:'Muy bueno en general',stars:5,date:'12 may'}]},
+  {id:3,name:'Pedro Sánchez',email:'pedro.s@email.com',trips:8,rating:2.0,joined:'May 2026',status:'alerta',reviews:[{driver:'Roberto F.',route:'Paita→Piura',text:'Pésimo servicio! Conductor grosero',stars:1,date:'16 may'},{driver:'Marco S.',route:'Piura→Paita',text:'Me cobraron de más',stars:2,date:'15 may'}]},
+  {id:4,name:'Lucía Ramirez',email:'lucia.r@email.com',trips:67,rating:4.9,joined:'Dic 2025',status:'activo',reviews:[{driver:'Ana T.',route:'Talara→Negritos',text:'Siempre perfecto',stars:5,date:'13 may'}]},
+  {id:5,name:'Carlos Vega',email:'carlos.v@email.com',trips:12,rating:4.3,joined:'Mar 2026',status:'activo',reviews:[{driver:'Luis R.',route:'Piura→Paita',text:'Bien pero podría mejorar',stars:4,date:'11 may'}]},
+];
+
+const VIAJES = [
+  {id:'V-1284',ruta:'Talara → Negritos',conductor:'Carlos Mendoza',usuario:'Juan Pérez',hora:'09:30',monto:'S/ 28.50',status:'completado'},
+  {id:'V-1283',ruta:'Piura → Paita',conductor:'Ana Torres',usuario:'María García',hora:'09:15',monto:'S/ 35.00',status:'completado'},
+  {id:'V-1282',ruta:'Sullana → Piura',conductor:'Luis Ríos',usuario:'Pedro Sánchez',hora:'09:00',monto:'S/ 22.00',status:'completado'},
+  {id:'V-1281',ruta:'Talara → Negritos',conductor:'Carlos Mendoza',usuario:'Lucía Ramírez',hora:'08:45',monto:'S/ 28.50',status:'en curso'},
+  {id:'V-1280',ruta:'Paita → Piura',conductor:'Roberto Flores',usuario:'Carlos Vega',hora:'08:30',monto:'S/ 35.00',status:'cancelado'},
+  {id:'V-1279',ruta:'Piura → Paita',conductor:'Ana Torres',usuario:'Juan Pérez',hora:'08:15',monto:'S/ 35.00',status:'completado'},
+];
+
+let currentDriverFilter = 'todos';
+let currentUserTab = 'todos';
+let currentPeriod = 'dia';
+
+function navigate(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + screen).classList.add('active');
+  if (screen === 'viajes') renderViajes();
+  if (screen === 'usuarios') renderUsuarios();
+  if (screen === 'conductores') renderConductores();
+  if (screen === 'reportes') renderReportes();
+  if (screen === 'tarifas') renderTarifasAdmin();
+  if (screen === 'ia') renderIAEntries();
+}
+
+function showAlert(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.style.display = 'block';
+  setTimeout(() => toast.style.display = 'none', 2500);
+}
+
+function showLogout() {
+  openModal(`
+    <h3>¿Cerrar sesión?</h3>
+    <p style="font-size:14px;color:var(--text2);margin-bottom:20px;">¿Estás seguro de que deseas salir del panel administrativo?</p>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-outline" style="flex:1;" onclick="closeModalDirect()">Cancelar</button>
+      <button class="btn btn-primary" style="flex:1;background:var(--red);" onclick="window.location.href='pantalla1talaramove_main.html'">Salir</button>
+    </div>
+  `);
+}
+
+function openModal(html) {
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModalDirect() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function closeModal(e) {
+  if (e.target.id === 'modal-overlay') closeModalDirect();
+}
+
+function showRouteDetail(ruta, viajes, ingreso, rating) {
+  openModal(`
+    <button class="close-btn" onclick="closeModalDirect()">×</button>
+    <h3>📍 ${ruta}</h3>
+    <div class="stat-grid" style="margin:14px 0;">
+      <div class="stat-card"><p class="stat-label">Viajes hoy</p><p class="stat-value" style="color:var(--accent);">${viajes}</p></div>
+      <div class="stat-card"><p class="stat-label">Ingresos</p><p class="stat-value" style="color:var(--green);font-size:16px;">${ingreso}</p></div>
+      <div class="stat-card"><p class="stat-label">Rating prom.</p><p class="stat-value" style="color:var(--amber);">${rating}⭐</p></div>
+      <div class="stat-card"><p class="stat-label">Tiempo prom.</p><p class="stat-value" style="color:var(--blue);font-size:16px;">22 min</p></div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;" onclick="showAlert('Viendo historial completo de ${ruta}');closeModalDirect()">Ver historial completo</button>
+  `);
+}
+
+function renderViajes() {
+  const list = document.getElementById('viajes-list');
+  list.innerHTML = VIAJES.map(v => {
+    const statusBadge = v.status === 'completado' ? 'badge-green' : v.status === 'en curso' ? 'badge-amber' : 'badge-red';
+    const statusIcon = v.status === 'completado' ? '✓' : v.status === 'en curso' ? '⏳' : '✕';
+    return `
+      <div class="card" style="margin-bottom:10px;cursor:pointer;" onclick="showViajeDetail('${v.id}','${v.ruta}','${v.conductor}','${v.usuario}','${v.hora}','${v.monto}','${v.status}')">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+          <span style="font-size:12px;color:var(--text3);font-weight:600;">${v.id}</span>
+          <span class="badge ${statusBadge}">${statusIcon} ${v.status}</span>
+        </div>
+        <p style="font-size:15px;font-weight:700;margin-bottom:6px;">🚌 ${v.ruta}</p>
+        <div style="display:flex;justify-content:space-between;">
+          <div>
+            <p style="font-size:12px;color:var(--text2);">👤 ${v.usuario}</p>
+            <p style="font-size:12px;color:var(--text2);">🎯 ${v.conductor}</p>
+          </div>
+          <div style="text-align:right;">
+            <p style="font-size:14px;font-weight:700;color:var(--green);">${v.monto}</p>
+            <p style="font-size:12px;color:var(--text3);">${v.hora}</p>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function showViajeDetail(id, ruta, conductor, usuario, hora, monto, status) {
+  const statusBadge = status === 'completado' ? 'badge-green' : status === 'en curso' ? 'badge-amber' : 'badge-red';
+  openModal(`
+    <button class="close-btn" onclick="closeModalDirect()">×</button>
+    <h3>Viaje ${id}</h3>
+    <p style="font-size:18px;font-weight:700;margin:10px 0;">🚌 ${ruta}</p>
+    <span class="badge ${statusBadge}" style="margin-bottom:16px;display:inline-block;">${status}</span>
+    <div style="display:flex;flex-direction:column;gap:10px;margin:14px 0;">
+      <div class="row"><span style="color:var(--text2);font-size:13px;flex:1;">ID del viaje</span><span style="font-weight:600;font-size:13px;">${id}</span></div>
+      <div class="divider"></div>
+      <div class="row"><span style="color:var(--text2);font-size:13px;flex:1;">Usuario</span><span style="font-weight:600;font-size:13px;">${usuario}</span></div>
+      <div class="divider"></div>
+      <div class="row"><span style="color:var(--text2);font-size:13px;flex:1;">Conductor</span><span style="font-weight:600;font-size:13px;">${conductor}</span></div>
+      <div class="divider"></div>
+      <div class="row"><span style="color:var(--text2);font-size:13px;flex:1;">Hora</span><span style="font-weight:600;font-size:13px;">${hora}</span></div>
+      <div class="divider"></div>
+      <div class="row"><span style="color:var(--text2);font-size:13px;flex:1;">Monto</span><span style="font-weight:700;font-size:15px;color:var(--green);">${monto}</span></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="btn btn-outline" style="flex:1;font-size:12px;" onclick="showAlert('Contactando al conductor...');closeModalDirect()">📞 Llamar conductor</button>
+      <button class="btn btn-outline" style="flex:1;font-size:12px;color:var(--red);border-color:var(--red);" onclick="showAlert('Incidencia reportada para ${id}');closeModalDirect()">⚠️ Reportar</button>
+    </div>
+  `);
+}
+
+function renderUsuarios() {
+  renderUsersList();
+  renderReviewsList();
+  renderAlertsList();
+  renderRatingsBars();
+}
+
+function renderRatingsBars() {
+  const data = [{stars:5,pct:58,count:198},{stars:4,pct:25,count:85},{stars:3,pct:10,count:34},{stars:2,pct:5,count:17},{stars:1,pct:2,count:8}];
+  document.getElementById('ratings-bars').innerHTML = data.map(d => `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+      <span style="font-size:12px;color:var(--text2);width:20px;text-align:right;">${d.stars}⭐</span>
+      <div class="progress-bar" style="flex:1;height:8px;"><div class="progress-fill" style="width:${d.pct}%;background:var(--amber);"></div></div>
+      <span style="font-size:12px;color:var(--text3);width:30px;">${d.count}</span>
+    </div>
+  `).join('');
+}
+
+function filterUsers() {
+  renderUsersList();
+}
+
+function setUserTab(tab) {
+  currentUserTab = tab;
+  ['todos','resenias','alertas'].forEach(t => {
+    document.getElementById('tab-' + t).className = 'btn ' + (t === tab ? 'btn-primary' : 'btn-outline');
+  });
+  document.getElementById('users-list').style.display = tab === 'todos' ? 'block' : 'none';
+  document.getElementById('reviews-list').style.display = tab === 'resenias' ? 'block' : 'none';
+  document.getElementById('alerts-list').style.display = tab === 'alertas' ? 'block' : 'none';
+}
+
+function renderUsersList() {
+  const q = (document.getElementById('user-search').value || '').toLowerCase();
+  const filtered = USERS.filter(u => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q));
+  document.getElementById('users-list').innerHTML = filtered.map(u => `
+    <div class="card" style="cursor:pointer;margin-bottom:10px;" onclick="showUserDetail(${u.id})">
+      <div class="row">
+        <div class="avatar" style="background:rgba(59,130,246,0.2);color:var(--blue);">${u.name[0]}${u.name.split(' ')[1]?.[0]||''}</div>
+        <div style="flex:1;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <p style="font-size:14px;font-weight:700;">${u.name}</p>
+            <span class="badge ${u.status === 'activo' ? 'badge-green' : 'badge-red'}">${u.status}</span>
+          </div>
+          <p style="font-size:12px;color:var(--text2);">${u.email}</p>
+          <div style="display:flex;gap:12px;margin-top:5px;">
+            <span style="font-size:12px;color:var(--text3);">🚌 ${u.trips} viajes</span>
+            <span style="font-size:12px;color:var(--amber);">⭐ ${u.rating}</span>
+            <span style="font-size:12px;color:var(--text3);">Desde ${u.joined}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderReviewsList() {
+  const allReviews = USERS.flatMap(u => u.reviews.map(r => ({...r, userName: u.name})));
+  document.getElementById('reviews-list').innerHTML = allReviews.map(r => `
+    <div class="card" style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:13px;font-weight:700;">${r.userName}</span>
+        <span class="stars">${'⭐'.repeat(r.stars)}</span>
+      </div>
+      <p style="font-size:13px;color:var(--text);margin-bottom:6px;">"${r.text}"</p>
+      <p style="font-size:11px;color:var(--text3);">Conductor: ${r.driver} · Ruta: ${r.route} · ${r.date}</p>
+    </div>
+  `).join('');
+}
+
+function renderAlertsList() {
+  const alertUsers = USERS.filter(u => u.status === 'alerta' || u.rating < 3);
+  document.getElementById('alerts-list').innerHTML = alertUsers.length ? alertUsers.map(u => `
+    <div class="card" style="border-color:rgba(239,68,68,0.3);margin-bottom:10px;cursor:pointer;" onclick="showUserDetail(${u.id})">
+      <div class="row" style="margin-bottom:8px;">
+        <span style="font-size:20px;">⚠️</span>
+        <div style="flex:1;">
+          <p style="font-size:14px;font-weight:700;">${u.name}</p>
+          <p style="font-size:12px;color:var(--red);">Múltiples reseñas negativas · Rating: ${u.rating}</p>
+        </div>
+        <span class="badge badge-red">Alerta</span>
+      </div>
+      <p style="font-size:13px;color:var(--text2);">Reseña reciente: "${u.reviews[0]?.text}"</p>
+    </div>
+  `).join('') : '<p style="text-align:center;color:var(--text3);font-size:14px;padding:20px;">Sin alertas activas ✅</p>';
+}
+
+function showUserDetail(id) {
+  const u = USERS.find(x => x.id === id);
+  openModal(`
+    <button class="close-btn" onclick="closeModalDirect()">×</button>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+      <div class="avatar" style="background:rgba(59,130,246,0.2);color:var(--blue);width:52px;height:52px;font-size:18px;">${u.name[0]}${u.name.split(' ')[1]?.[0]||''}</div>
+      <div>
+        <h3 style="margin:0;">${u.name}</h3>
+        <p style="font-size:13px;color:var(--text2);">${u.email}</p>
+        <span class="badge ${u.status === 'activo' ? 'badge-green' : 'badge-red'}">${u.status}</span>
+      </div>
+    </div>
+    <div class="stat-grid" style="margin-bottom:14px;">
+      <div class="stat-card"><p class="stat-label">Viajes</p><p class="stat-value" style="color:var(--accent);">${u.trips}</p></div>
+      <div class="stat-card"><p class="stat-label">Rating</p><p class="stat-value" style="color:var(--amber);">${u.rating}⭐</p></div>
+    </div>
+    <p style="font-size:13px;font-weight:700;margin-bottom:10px;">Reseñas dejadas</p>
+    ${u.reviews.map(r => `
+      <div class="card-sm" style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-size:12px;font-weight:600;">${r.driver}</span>
+          <span class="stars" style="font-size:12px;">${'⭐'.repeat(r.stars)}</span>
+        </div>
+        <p style="font-size:13px;color:var(--text);">"${r.text}"</p>
+        <p style="font-size:11px;color:var(--text3);margin-top:4px;">${r.route} · ${r.date}</p>
+      </div>
+    `).join('')}
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="btn btn-outline" style="flex:1;font-size:12px;" onclick="showAlert('Email enviado a ${u.name}');closeModalDirect()">📧 Contactar</button>
+      <button class="btn btn-outline" style="flex:1;font-size:12px;color:var(--red);border-color:var(--red);" onclick="showAlert('Usuario ${u.name} suspendido temporalmente');closeModalDirect()">🚫 Suspender</button>
+    </div>
+  `);
+}
+
+function renderConductores(filter) {
+  const q = (document.getElementById('driver-search')?.value || '').toLowerCase();
+  const f = filter || currentDriverFilter;
+  const filtered = DRIVERS.filter(d => {
+    const matchQ = d.name.toLowerCase().includes(q) || d.plate.toLowerCase().includes(q);
+    const matchF = f === 'todos' || d.status === f;
+    return matchQ && matchF;
+  });
+
+  document.getElementById('drivers-list').innerHTML = filtered.map(d => {
+    const statusBadge = d.status === 'activo' ? 'badge-green' : d.status === 'alerta' ? 'badge-amber' : 'badge-red';
+    const ratingColor = d.rating >= 4.5 ? 'var(--green)' : d.rating >= 3.5 ? 'var(--amber)' : 'var(--red)';
+    return `
+      <div class="card" style="cursor:pointer;margin-bottom:10px;${d.complaints >= 5 ? 'border-color:rgba(239,68,68,0.4);' : ''}" onclick="showDriverDetail(${d.id})">
+        <div class="row" style="margin-bottom:10px;">
+          <div class="avatar" style="background:rgba(108,99,255,0.2);color:var(--accent);width:48px;height:48px;">${d.name[0]}${d.name.split(' ')[1]?.[0]||''}</div>
+          <div style="flex:1;">
+            <div style="display:flex;justify-content:space-between;">
+              <p style="font-size:14px;font-weight:700;">${d.name}</p>
+              <span class="badge ${statusBadge}">${d.status}</span>
+            </div>
+            <p style="font-size:12px;color:var(--text2);">Placa: <b>${d.plate}</b> · ${d.trips} viajes</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <span style="font-size:13px;font-weight:700;color:${ratingColor};">⭐ ${d.rating}</span>
+          ${d.complaints > 0 ? `<span class="badge badge-red">⚠️ ${d.complaints} denuncias</span>` : '<span class="badge badge-green">Sin denuncias</span>'}
+          ${d.culaboral.includes('Sin') ? '<span class="badge badge-green">✓ CUL ok</span>' : '<span class="badge badge-red">⛔ CUL alerta</span>'}
+        </div>
+      </div>
+    `;
+  }).join('') || '<p style="text-align:center;color:var(--text3);font-size:14px;padding:20px;">No se encontraron conductores</p>';
+}
+
+function filterDrivers() {
+  renderConductores(currentDriverFilter);
+}
+
+function filterDriverStatus(f) {
+  currentDriverFilter = f;
+  ['todos','activo','alerta','inactivo'].forEach(s => {
+    document.getElementById('drvf-' + s).className = 'btn ' + (s === f ? 'btn-primary' : 'btn-outline');
+  });
+  renderConductores(f);
+}
+
+function showDriverDetail(id) {
+  const d = DRIVERS.find(x => x.id === id);
+  const ratingColor = d.rating >= 4.5 ? 'var(--green)' : d.rating >= 3.5 ? 'var(--amber)' : 'var(--red)';
+  const culColor = d.culaboral.includes('Sin') ? 'var(--green)' : d.culaboral.includes('⚠️') ? 'var(--amber)' : 'var(--red)';
+  openModal(`
+    <button class="close-btn" onclick="closeModalDirect()">×</button>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+      <div class="avatar" style="background:rgba(108,99,255,0.2);color:var(--accent);width:56px;height:56px;font-size:20px;">${d.name[0]}${d.name.split(' ')[1]?.[0]||''}</div>
+      <div>
+        <h3 style="margin:0;">${d.name}</h3>
+        <span class="badge ${d.status === 'activo' ? 'badge-green' : d.status === 'alerta' ? 'badge-amber' : 'badge-red'}" style="margin-top:4px;display:inline-block;">${d.status}</span>
+      </div>
+    </div>
+    <p style="font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:10px;">Información personal</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
+      <div class="row"><span style="font-size:13px;color:var(--text2);flex:1;">DNI</span><span style="font-size:13px;font-weight:600;">${d.dni}</span></div>
+      <div class="divider"></div>
+      <div class="row"><span style="font-size:13px;color:var(--text2);flex:1;">Correo</span><span style="font-size:12px;font-weight:600;color:var(--blue);">${d.email}</span></div>
+      <div class="divider"></div>
+      <div class="row"><span style="font-size:13px;color:var(--text2);flex:1;">Teléfono</span><span style="font-size:13px;font-weight:600;">${d.phone}</span></div>
+      <div class="divider"></div>
+      <div class="row"><span style="font-size:13px;color:var(--text2);flex:1;">N° Placa</span><span style="font-size:13px;font-weight:700;color:var(--accent);">${d.plate}</span></div>
+    </div>
+    <p style="font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:10px;">Estado legal y desempeño</p>
+    <div style="background:var(--surface);border-radius:10px;padding:12px;margin-bottom:12px;">
+      <p style="font-size:12px;color:var(--text2);margin-bottom:4px;">Certificado Único Laboral (CUL)</p>
+      <p style="font-size:14px;font-weight:700;color:${culColor};">${d.culaboral}</p>
+    </div>
+    <div class="stat-grid" style="margin-bottom:14px;">
+      <div class="stat-card"><p class="stat-label">Rating</p><p class="stat-value" style="color:${ratingColor};">${d.rating}⭐</p></div>
+      <div class="stat-card"><p class="stat-label">Viajes</p><p class="stat-value" style="color:var(--accent);">${d.trips}</p></div>
+      <div class="stat-card"><p class="stat-label">Denuncias</p><p class="stat-value" style="color:${d.complaints > 3 ? 'var(--red)' : 'var(--green)'};">${d.complaints}</p></div>
+      <div class="stat-card"><p class="stat-label">Estado</p><p style="font-size:14px;font-weight:700;color:${d.status==='activo'?'var(--green)':d.status==='alerta'?'var(--amber)':'var(--red)'};">${d.status}</p></div>
+    </div>
+    <p style="font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:10px;">Reseñas recibidas</p>
+    ${d.reviews.map(r => `
+      <div class="card-sm" style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+          <span style="font-size:12px;font-weight:600;">${r.user}</span>
+          <span class="stars" style="font-size:12px;">${'⭐'.repeat(r.stars)}</span>
+        </div>
+        <p style="font-size:13px;color:var(--text);">"${r.text}"</p>
+      </div>
+    `).join('')}
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="btn btn-outline" style="flex:1;font-size:12px;" onclick="showAlert('Contactando a ${d.name}...');closeModalDirect()">📞 Llamar</button>
+      ${d.complaints >= 3 || !d.culaboral.includes('Sin') ? 
+        `<button class="btn btn-outline" style="flex:1;font-size:12px;color:var(--red);border-color:var(--red);" onclick="showAlert('Conductor ${d.name} suspendido');closeModalDirect()">🚫 Suspender</button>` :
+        `<button class="btn btn-outline" style="flex:1;font-size:12px;" onclick="showAlert('Conductor verificado ✓');closeModalDirect()">✅ Verificar</button>`
+      }
+    </div>
+  `);
+}
+
+const PERIOD_DATA = {
+  dia: {label:'Ingresos del día',val:'S/ 1,240',change:'+18.3% vs ayer',sub:'Meta: S/ 1,500',prog:'82%',rm1l:'Ticket promedio',rm1v:'S/ 9.69',rm2l:'Cancelaciones',rm2v:'3.1%',rm3l:'Conductores',rm3v:'56',rm4l:'Satisfacción',rm4v:'4.7 ⭐',chartH:[60,75,55,90,70,100,82],chartL:['6am','8am','10am','12pm','2pm','4pm','6pm']},
+  semana: {label:'Ingresos de la semana',val:'S/ 8,640',change:'+12.1% vs sem. ant.',sub:'Meta: S/ 10,000',prog:'86%',rm1l:'Ticket promedio',rm1v:'S/ 9.52',rm2l:'Cancelaciones',rm2v:'2.8%',rm3l:'Conductores',rm3v:'56',rm4l:'Satisfacción',rm4v:'4.7 ⭐',chartH:[70,60,80,65,90,100,78],chartL:['Lun','Mar','Mié','Jue','Vie','Sáb','Dom']},
+  mes: {label:'Ingresos del mes',val:'S/ 19,840',change:'+9.5% vs mes ant.',sub:'Meta: S/ 38,400',prog:'52%',rm1l:'Ticket promedio',rm1v:'S/ 9.61',rm2l:'Cancelaciones',rm2v:'2.5%',rm3l:'Conductores',rm3v:'56',rm4l:'Satisfacción',rm4v:'4.8 ⭐',chartH:[55,60,45,70,80,65,100],chartL:['S1','S2','S3','S4 parcial','','','']},
+  anio: {label:'Ingresos del año',val:'S/ 164,200',change:'+22.4% vs año ant.',sub:'Meta: S/ 400,000',prog:'41%',rm1l:'Ticket promedio',rm1v:'S/ 9.58',rm2l:'Cancelaciones',rm2v:'2.9%',rm3l:'Conductores',rm3v:'56',rm4l:'Satisfacción',rm4v:'4.7 ⭐',chartH:[40,55,60,70,65,80,90,75,85,95,100,82],chartL:['E','F','M','A','M','J','J','A','S','O','N','D']},
+};
+
+function setPeriod(p) {
+  currentPeriod = p;
+  ['dia','semana','mes','anio'].forEach(x => {
+    document.getElementById('rp-' + x).className = 'btn ' + (x === p ? 'btn-primary' : 'btn-outline');
+  });
+  const d = PERIOD_DATA[p];
+  document.getElementById('rp-label').textContent = d.label;
+  document.getElementById('rp-main-value').textContent = d.val;
+  document.getElementById('rp-change').textContent = d.change;
+  document.getElementById('rp-sub').textContent = d.sub;
+  document.getElementById('rp-progress').style.width = d.prog;
+  document.getElementById('rm1-label').textContent = d.rm1l;
+  document.getElementById('rm1-val').textContent = d.rm1v;
+  document.getElementById('rm2-label').textContent = d.rm2l;
+  document.getElementById('rm2-val').textContent = d.rm2v;
+  document.getElementById('rm3-label').textContent = d.rm3l;
+  document.getElementById('rm3-val').textContent = d.rm3v;
+  document.getElementById('rm4-label').textContent = d.rm4l;
+  document.getElementById('rm4-val').textContent = d.rm4v;
+  const maxH = Math.max(...d.chartH);
+  document.getElementById('income-chart').innerHTML = d.chartH.map(h => 
+    `<div class="bar" style="height:${(h/maxH*100).toFixed(0)}%;background:linear-gradient(180deg,var(--green),rgba(16,185,129,0.3));"></div>`
+  ).join('');
+  document.getElementById('chart-day-labels').innerHTML = d.chartL.map(l => `<span>${l}</span>`).join('');
+}
+
+function renderReportes() {
+  // Métodos de pago
+  const payments = [{name:'Efectivo',pct:45,color:'var(--amber)'},{name:'Tarjeta',pct:35,color:'var(--blue)'},{name:'Yape/Plin',pct:20,color:'var(--green)'}];
+  document.getElementById('payment-methods').innerHTML = payments.map(pm => `
+    <div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;">
+        <span style="font-weight:600;">${pm.name}</span>
+        <span style="color:var(--text2);">${pm.pct}%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pm.pct}%;background:${pm.color};"></div></div>
+    </div>
+  `).join('');
+
+  // Top rutas
+  const routes = [{r:'Talara → Negritos',ing:'S/ 420',pct:34},{r:'Piura → Paita',ing:'S/ 310',pct:25},{r:'Sullana → Piura',ing:'S/ 215',pct:17}];
+  document.getElementById('top-routes-report').innerHTML = routes.map((rt,i) => `
+    <div style="padding:14px 16px;${i>0?'border-top:1px solid var(--border);':''}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:14px;font-weight:700;">#${i+1} ${rt.r}</span>
+        <span style="font-size:14px;font-weight:700;color:var(--green);">${rt.ing}</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${rt.pct*2.5}%;background:var(--accent);"></div></div>
+    </div>
+  `).join('');
+}
+
+// ========== TARIFAS ADMIN ==========
+function renderTarifasAdmin() {
+  if (typeof TM !== 'undefined') {
+    const prices = TM.getPrices();
+    document.getElementById('admin-horario-label').textContent = prices.label;
+    document.getElementById('tarifa-type-badge').textContent = prices.tipo.charAt(0).toUpperCase() + prices.tipo.slice(1);
+  }
+}
+
+// ========== IA TRAINING ==========
+let iaEntries = JSON.parse(localStorage.getItem('tm_ia_entries') || '[]');
+if (iaEntries.length === 0) {
+  iaEntries = [
+    {pregunta:'¿Cuánto cuesta ir a Negritos?', respuesta:'La tarifa normal a Negritos es S/3. En horario nocturno sube a S/5 y en madrugada a S/7.', cat:'tarifas'},
+    {pregunta:'¿A qué hora sale el último bus?', respuesta:'Los buses operan 24/7 con diferentes tarifas según el horario.', cat:'horarios'},
+    {pregunta:'¿Cómo pago mi viaje?', respuesta:'Puedes pagar con Yape, Plin, BCP, BBVA, Interbank o efectivo al conductor.', cat:'general'},
+  ];
+  localStorage.setItem('tm_ia_entries', JSON.stringify(iaEntries));
+}
+
+function addIAEntry() {
+  const p = document.getElementById('ia-pregunta').value.trim();
+  const r = document.getElementById('ia-respuesta').value.trim();
+  const c = document.getElementById('ia-categoria').value;
+  if (!p || !r) { showAlert('⚠️ Completa ambos campos'); return; }
+  iaEntries.push({pregunta:p, respuesta:r, cat:c});
+  localStorage.setItem('tm_ia_entries', JSON.stringify(iaEntries));
+  document.getElementById('ia-pregunta').value = '';
+  document.getElementById('ia-respuesta').value = '';
+  showAlert('✅ Entrada agregada al entrenamiento de la IA');
+  renderIAEntries();
+}
+
+function removeIAEntry(idx) {
+  iaEntries.splice(idx, 1);
+  localStorage.setItem('tm_ia_entries', JSON.stringify(iaEntries));
+  renderIAEntries();
+  showAlert('🗑️ Entrada eliminada');
+}
+
+function renderIAEntries() {
+  const list = document.getElementById('ia-entries-list');
+  if (!list) return;
+  const catIcons = {rutas:'🛣️', tarifas:'💰', horarios:'🕐', general:'📋'};
+  list.innerHTML = iaEntries.map((e, i) => `
+    <div class="card" style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+        <span class="badge badge-purple">${catIcons[e.cat] || '📋'} ${e.cat}</span>
+        <button class="btn btn-outline" style="padding:4px 10px;font-size:11px;color:var(--red);border-color:var(--red);" onclick="removeIAEntry(${i})">🗑️</button>
+      </div>
+      <p style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px;">P: ${e.pregunta}</p>
+      <p style="font-size:12px;color:var(--text2);">R: ${e.respuesta}</p>
+    </div>
+  `).join('');
+}
+</script>
+</body>
+</html>

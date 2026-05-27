@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>TalaraMove – Inicio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="config_tarifas.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --navy:#0D1B35;--navy2:#162040;--navy3:#1d2d50;
+  --orange:#F5A623;--orange2:#E8940F;--orange-lt:rgba(245,166,35,0.15);
+  --white:#fff;--gray:#f4f5f8;--gray2:#e8eaf0;
+  --text:#1a2340;--text2:#5a6480;--text3:#9ba3bc;
+  --green:#10B981;--red:#EF4444;--blue:#3B82F6;
+  --radius:18px;--radius-sm:12px;--radius-xs:8px;
+  --shadow:0 4px 24px rgba(13,27,53,0.13);
+  --shadow-lg:0 12px 40px rgba(13,27,53,0.18);
+}
+body{font-family:'DM Sans',sans-serif;background:#1a1a2e;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:16px;}
+.phone{width:390px;height:844px;background:#fff;border-radius:44px;overflow:hidden;position:relative;box-shadow:0 0 0 10px #0a0a0f,0 30px 80px rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.06);}
+
+/* SCREENS */
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;transform:translateX(40px);}
+.screen.active{opacity:1;pointer-events:all;transform:translateX(0);}
+.screen.slide-out{opacity:0;transform:translateX(-40px);}
+.screen.slide-in-right{transform:translateX(40px);}
+
+/* STATUS BAR */
+.sbar{padding:14px 24px 6px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;z-index:10;}
+.sbar-time{font-size:14px;font-weight:700;}
+.sbar-icons{display:flex;gap:5px;align-items:center;}
+
+/* ===================== MAIN SCREEN ===================== */
+#s-main{background:#f0f2f8;}
+
+/* Dynamic Map Background */
+.map-bg{
+  position:absolute;top:0;left:0;right:0;height:460px;
+  overflow:hidden;
+}
+#leaflet-map{width:100%;height:100%;z-index:0;}
+.leaflet-control-zoom{display:none !important;}
+.leaflet-control-attribution{font-size:8px !important;opacity:0.5;}
+
+/* Floating mic indicator */
+.mic-float{
+  position:absolute;bottom:160px;right:16px;z-index:25;
+  width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(135deg,var(--orange),var(--orange2));
+  border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:24px;color:#fff;box-shadow:0 4px 20px rgba(245,166,35,0.5);
+  transition:all .2s;animation:micPulse 2s ease-in-out infinite;
+}
+.mic-float:hover{transform:scale(1.1);}
+@keyframes micPulse{0%,100%{box-shadow:0 4px 20px rgba(245,166,35,0.4);}50%{box-shadow:0 4px 30px rgba(245,166,35,0.8);}}
+
+/* Header */
+.main-header{
+  position:absolute;top:0;left:0;right:0;z-index:20;
+  padding:14px 20px 10px;
+  display:flex;align-items:center;gap:12px;
+}
+.menu-btn{
+  width:42px;height:42px;border-radius:14px;
+  background:rgba(255,255,255,0.95);border:none;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.15);flex-shrink:0;transition:all .2s;
+}
+.menu-btn:hover{background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.2);}
+.menu-line{width:18px;height:2px;background:var(--navy);border-radius:1px;}
+.header-mid{flex:1;display:flex;flex-direction:column;}
+.header-greeting{font-size:11px;color:rgba(255,255,255,0.8);font-weight:500;}
+.header-name{font-family:'Nunito',sans-serif;font-size:18px;font-weight:900;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,0.3);}
+.header-right{display:flex;gap:10px;align-items:center;}
+.notif-btn{
+  width:42px;height:42px;border-radius:14px;
+  background:rgba(255,255,255,0.95);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.15);position:relative;flex-shrink:0;transition:all .2s;
+}
+.notif-btn:hover{background:#fff;}
+.notif-dot{position:absolute;top:8px;right:8px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid #fff;}
+.avatar-btn{
+  width:42px;height:42px;border-radius:50%;
+  background:linear-gradient(135deg,var(--orange),var(--orange2));
+  border:2px solid rgba(255,255,255,0.9);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.2);flex-shrink:0;transition:all .2s;
+}
+.avatar-btn:hover{transform:scale(1.05);}
+
+/* Route card */
+.route-card{
+  position:absolute;top:90px;left:16px;right:16px;z-index:15;
+  background:rgba(255,255,255,0.97);border-radius:var(--radius);
+  padding:16px 18px;box-shadow:var(--shadow-lg);
+  backdrop-filter:blur(10px);
+}
+.route-row{display:flex;align-items:center;gap:12px;}
+.route-dots{display:flex;flex-direction:column;align-items:center;gap:3px;flex-shrink:0;}
+.route-dot-origin{width:10px;height:10px;border-radius:50%;background:var(--navy);border:2px solid var(--navy);}
+.route-line{width:2px;height:22px;background:linear-gradient(180deg,var(--navy),var(--orange));}
+.route-dot-dest{width:10px;height:10px;border-radius:50%;background:var(--orange);border:2px solid var(--orange);}
+.route-stops{flex:1;display:flex;flex-direction:column;gap:14px;}
+.route-stop{font-size:15px;font-weight:700;color:var(--text);}
+.route-switch{
+  width:34px;height:34px;border-radius:10px;background:var(--gray);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .2s;
+  flex-shrink:0;
+}
+.route-switch:hover{background:var(--orange);color:#fff;}
+
+/* Stop nearby card */
+.stop-card{
+  position:absolute;top:200px;left:16px;right:16px;z-index:15;
+  background:rgba(255,255,255,0.97);border-radius:var(--radius);
+  padding:14px 18px;box-shadow:var(--shadow-lg);
+  backdrop-filter:blur(10px);display:flex;align-items:center;gap:14px;cursor:pointer;
+  transition:all .2s;
+}
+.stop-card:hover{box-shadow:0 16px 48px rgba(13,27,53,0.22);}
+.stop-icon-wrap{width:44px;height:44px;border-radius:14px;background:var(--orange-lt);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.stop-info{flex:1;}
+.stop-title{font-size:14px;font-weight:700;color:var(--text);}
+.stop-dist{font-size:12px;color:var(--text2);margin-top:2px;}
+.stop-map-link{font-size:12px;color:var(--orange);font-weight:700;margin-top:4px;cursor:pointer;}
+.stop-arrow{color:var(--text3);font-size:18px;}
+
+/* Floating action buttons on map */
+.map-fab{
+  position:absolute;z-index:14;right:16px;
+  display:flex;flex-direction:column;gap:8px;top:270px;
+}
+.fab-btn{
+  width:40px;height:40px;border-radius:12px;
+  background:rgba(255,255,255,0.97);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  box-shadow:0 2px 12px rgba(0,0,0,0.15);transition:all .2s;
+}
+.fab-btn:hover{background:#fff;transform:scale(1.08);}
+
+/* Bottom sheet */
+.bottom-sheet{
+  position:absolute;bottom:74px;left:0;right:0;z-index:18;
+  background:#fff;border-radius:24px 24px 0 0;
+  box-shadow:0 -4px 24px rgba(0,0,0,0.1);padding:12px 0 0;
+}
+.sheet-handle{width:36px;height:4px;background:var(--gray2);border-radius:2px;margin:0 auto 14px;}
+.sheet-label{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;padding:0 20px;margin-bottom:12px;}
+.quick-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px 16px;}
+.quick-btn{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:12px 8px;border-radius:16px;border:none;background:var(--gray);cursor:pointer;
+  transition:all .2s;
+}
+.quick-btn:hover,.quick-btn.active-nav{background:var(--orange-lt);}
+.quick-btn.active-nav .qb-icon{background:var(--orange);}
+.quick-btn.active-nav .qb-label{color:var(--orange);}
+.qb-icon{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,0.08);transition:all .2s;}
+.qb-label{font-size:11px;font-weight:700;color:var(--text2);}
+
+/* Bottom Nav */
+.bottom-nav{
+  position:absolute;bottom:0;left:0;right:0;height:74px;z-index:20;
+  background:#fff;border-top:1px solid var(--gray2);
+  display:flex;align-items:center;justify-content:space-around;padding:0 8px 12px;
+}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:6px 14px;border-radius:12px;transition:all .2s;border:none;background:none;}
+.nav-item:hover{background:var(--orange-lt);}
+.nav-item.active{color:var(--orange);}
+.nav-icon{font-size:22px;}
+.nav-label{font-size:10px;font-weight:700;color:var(--text2);}
+.nav-item.active .nav-label{color:var(--orange);}
+/* QR FAB center */
+.nav-qr{
+  width:60px;height:60px;border-radius:20px;
+  background:linear-gradient(135deg,var(--navy),var(--navy3));
+  border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:26px;
+  box-shadow:0 4px 20px rgba(13,27,53,0.35);transition:all .2s;
+  margin-bottom:8px;
+}
+.nav-qr:hover{transform:scale(1.08);box-shadow:0 6px 28px rgba(13,27,53,0.45);}
+
+/* ===================== SIDEBAR ===================== */
+.sidebar-overlay{position:absolute;inset:0;background:rgba(0,0,0,0);pointer-events:none;z-index:80;transition:background .3s;}
+.sidebar-overlay.open{background:rgba(0,0,0,0.5);pointer-events:all;}
+.sidebar{
+  position:absolute;top:0;left:-300px;bottom:0;width:300px;
+  background:var(--navy);z-index:90;transition:left .3s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.sidebar.open{left:0;}
+.sidebar-header{padding:52px 24px 24px;background:linear-gradient(180deg,var(--navy3),var(--navy));}
+.sidebar-avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--orange2));display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:12px;border:3px solid rgba(255,255,255,0.15);}
+.sidebar-name{font-family:'Nunito',sans-serif;font-size:20px;font-weight:900;color:#fff;}
+.sidebar-sub{font-size:13px;color:rgba(255,255,255,0.55);margin-top:2px;}
+.sidebar-menu{flex:1;overflow-y:auto;padding:12px 0;scrollbar-width:none;}
+.sidebar-menu::-webkit-scrollbar{display:none;}
+.sidebar-section{font-size:10px;font-weight:700;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1.2px;padding:14px 24px 6px;}
+.sidebar-item{
+  display:flex;align-items:center;gap:14px;padding:13px 24px;
+  cursor:pointer;transition:all .2s;border:none;background:none;width:100%;text-align:left;
+  color:rgba(255,255,255,0.75);font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;
+}
+.sidebar-item:hover{background:rgba(255,255,255,0.07);color:#fff;}
+.sidebar-item.active{background:rgba(245,166,35,0.15);color:var(--orange);}
+.sidebar-item-icon{font-size:20px;width:24px;text-align:center;flex-shrink:0;}
+.sidebar-badge{margin-left:auto;background:var(--orange);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;}
+.sidebar-footer{padding:20px 24px 36px;border-top:1px solid rgba(255,255,255,0.08);}
+.sidebar-version{font-size:11px;color:rgba(255,255,255,0.25);}
+
+/* ===================== TARIFAS SCREEN ===================== */
+#s-tarifas{background:var(--gray);}
+.screen-header{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy3) 100%);
+  padding:52px 20px 24px;flex-shrink:0;
+}
+.sh-row{display:flex;align-items:center;gap:12px;margin-bottom:4px;}
+.back-btn{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,0.12);border:none;cursor:pointer;color:#fff;font-size:20px;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;}
+.back-btn:hover{background:rgba(255,255,255,0.2);}
+.sh-title{font-family:'Nunito',sans-serif;font-size:22px;font-weight:900;color:#fff;}
+.sh-sub{font-size:13px;color:rgba(255,255,255,0.6);margin-left:52px;margin-top:2px;}
+.scroll-area{flex:1;overflow-y:auto;padding:16px;scrollbar-width:none;}
+.scroll-area::-webkit-scrollbar{display:none;}
+
+/* Tabs */
+.tab-bar{display:flex;gap:0;background:#fff;border-radius:14px;padding:4px;margin-bottom:16px;box-shadow:0 2px 12px rgba(0,0,0,0.07);}
+.tab{flex:1;padding:10px;border-radius:10px;border:none;background:none;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;color:var(--text2);}
+.tab.active{background:var(--navy);color:#fff;box-shadow:0 2px 8px rgba(13,27,53,0.2);}
+
+/* Route selection */
+.card{background:#fff;border-radius:var(--radius);padding:18px;margin-bottom:12px;box-shadow:0 2px 12px rgba(0,0,0,0.06);}
+.card-title{font-size:13px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:14px;}
+.route-option{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--radius-sm);
+  border:2px solid var(--gray2);cursor:pointer;transition:all .2s;margin-bottom:8px;background:#fff;width:100%;text-align:left;font-family:'DM Sans',sans-serif;
+}
+.route-option:hover{border-color:var(--orange);background:var(--orange-lt);}
+.route-option.selected{border-color:var(--orange);background:var(--orange-lt);}
+.ro-icon{font-size:22px;flex-shrink:0;}
+.ro-info{flex:1;}
+.ro-name{font-size:14px;font-weight:700;color:var(--text);}
+.ro-meta{font-size:12px;color:var(--text2);margin-top:2px;}
+.ro-price{font-family:'Nunito',sans-serif;font-size:18px;font-weight:900;color:var(--orange);}
+.ro-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--gray2);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;}
+.ro-check.checked{background:var(--orange);border-color:var(--orange);color:#fff;font-size:13px;}
+
+/* Date/time picker */
+.dt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.dt-field{border:2px solid var(--gray2);border-radius:var(--radius-sm);padding:12px 14px;cursor:pointer;transition:all .2s;background:#fff;}
+.dt-field:hover{border-color:var(--orange);}
+.dt-field.filled{border-color:var(--orange);background:var(--orange-lt);}
+.dt-label{font-size:11px;color:var(--text3);font-weight:600;margin-bottom:4px;}
+.dt-value{font-size:14px;font-weight:700;color:var(--text);}
+.dt-icon{font-size:18px;float:right;margin-top:-2px;}
+
+/* Seats */
+.seats-row{display:flex;gap:8px;flex-wrap:wrap;}
+.seat{
+  width:44px;height:44px;border-radius:12px;border:2px solid var(--gray2);
+  background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:var(--text2);transition:all .2s;
+}
+.seat:hover{border-color:var(--orange);}
+.seat.selected{background:var(--orange);border-color:var(--orange);color:#fff;}
+.seat.occupied{background:var(--gray);border-color:var(--gray2);color:var(--text3);cursor:not-allowed;opacity:0.5;}
+
+/* Passenger count */
+.qty-row{display:flex;align-items:center;gap:14px;}
+.qty-btn{width:36px;height:36px;border-radius:10px;border:2px solid var(--gray2);background:#fff;cursor:pointer;font-size:18px;font-weight:700;color:var(--text);transition:all .2s;display:flex;align-items:center;justify-content:center;}
+.qty-btn:hover{border-color:var(--orange);color:var(--orange);}
+.qty-val{font-family:'Nunito',sans-serif;font-size:22px;font-weight:900;color:var(--text);min-width:28px;text-align:center;}
+
+/* Payment methods */
+.pay-methods{display:flex;flex-direction:column;gap:10px;}
+.pay-method{
+  display:flex;align-items:center;gap:14px;padding:14px 16px;
+  border:2px solid var(--gray2);border-radius:var(--radius-sm);cursor:pointer;transition:all .2s;background:#fff;width:100%;text-align:left;font-family:'DM Sans',sans-serif;
+}
+.pay-method:hover{border-color:var(--orange);}
+.pay-method.selected{border-color:var(--orange);background:var(--orange-lt);}
+.pm-logo{width:44px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;}
+.pm-info{flex:1;}
+.pm-name{font-size:14px;font-weight:700;color:var(--text);}
+.pm-sub{font-size:11px;color:var(--text2);margin-top:1px;}
+.pm-radio{width:20px;height:20px;border-radius:50%;border:2px solid var(--gray2);flex-shrink:0;transition:all .2s;display:flex;align-items:center;justify-content:center;}
+.pm-radio.checked{background:var(--orange);border-color:var(--orange);}
+.pm-radio.checked::after{content:'';width:8px;height:8px;background:#fff;border-radius:50%;}
+
+/* Summary bar */
+.summary-bar{
+  position:sticky;bottom:0;left:0;right:0;
+  background:#fff;border-top:1px solid var(--gray2);padding:14px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 -4px 20px rgba(0,0,0,0.08);
+}
+.sum-price{font-family:'Nunito',sans-serif;font-size:22px;font-weight:900;color:var(--navy);}
+.sum-label{font-size:11px;color:var(--text2);font-weight:600;}
+.btn-primary{
+  padding:13px 24px;border-radius:14px;border:none;
+  background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;
+  font-size:15px;font-weight:800;cursor:pointer;font-family:'Nunito',sans-serif;
+  transition:all .2s;box-shadow:0 4px 16px rgba(245,166,35,0.35);
+}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(245,166,35,0.45);}
+.btn-primary:active{transform:scale(0.97);}
+.btn-full{width:100%;margin-top:14px;padding:15px;}
+
+/* Stars */
+.stars-row{display:flex;gap:8px;justify-content:center;margin:10px 0;}
+.star{font-size:34px;cursor:pointer;transition:all .2s;filter:grayscale(1) opacity(.35);}
+.star:hover,.star.lit{filter:none;}
+
+/* ===================== MODALS ===================== */
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.5);z-index:200;display:none;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;animation:fadeIn .2s;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.modal{background:#fff;border-radius:28px 28px 0 0;padding:24px 24px 36px;width:100%;max-height:85%;overflow-y:auto;animation:slideUp .3s cubic-bezier(.4,0,.2,1);}
+@keyframes slideUp{from{transform:translateY(60px);}to{transform:translateY(0);}}
+.modal-handle{width:36px;height:4px;background:var(--gray2);border-radius:2px;margin:0 auto 18px;}
+.modal-title{font-family:'Nunito',sans-serif;font-size:20px;font-weight:900;color:var(--text);margin-bottom:4px;}
+.modal-sub{font-size:13px;color:var(--text2);margin-bottom:20px;}
+
+/* Toast */
+#toast{position:absolute;bottom:90px;left:16px;right:16px;background:var(--navy);color:#fff;border-radius:16px;padding:14px 18px;font-size:14px;font-weight:600;text-align:center;display:none;z-index:999;box-shadow:0 8px 28px rgba(0,0,0,0.3);animation:slideUp .3s;}
+
+/* Notification flash */
+.notif-flash{position:absolute;inset:0;background:rgba(245,166,35,0.12);z-index:999;pointer-events:none;border-radius:44px;display:none;}
+.notif-flash.show{display:block;animation:flash .5s ease;}
+@keyframes flash{0%{opacity:0;}30%{opacity:1;}100%{opacity:0;}}
+
+/* Reseña */
+.textarea-field{width:100%;padding:12px 14px;border:2px solid var(--gray2);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);resize:none;outline:none;transition:all .2s;}
+.textarea-field:focus{border-color:var(--orange);}
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;}
+.chip{padding:7px 14px;border-radius:20px;border:2px solid var(--gray2);background:#fff;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;color:var(--text2);font-family:'DM Sans',sans-serif;}
+.chip:hover,.chip.selected{border-color:var(--orange);background:var(--orange-lt);color:var(--orange);}
+
+/* Map Pin animation */
+.map-pin-pulse{animation:pin-pulse 2s ease-in-out infinite;}
+@keyframes pin-pulse{0%,100%{opacity:.6;}50%{opacity:1;}}
+
+/* Success screen */
+.success-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;}
+.success-circle{width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--orange2));display:flex;align-items:center;justify-content:center;font-size:44px;margin-bottom:20px;box-shadow:0 12px 32px rgba(245,166,35,0.4);animation:pop .5s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pop{0%{transform:scale(0);}100%{transform:scale(1);}}
+.success-title{font-family:'Nunito',sans-serif;font-size:26px;font-weight:900;color:var(--navy);margin-bottom:8px;}
+.success-sub{font-size:14px;color:var(--text2);line-height:1.6;max-width:270px;}
+.success-ticket{background:var(--gray);border-radius:var(--radius);padding:16px;margin:20px 0;width:100%;text-align:left;}
+.ticket-row{display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px;}
+.ticket-label{color:var(--text2);font-weight:600;}
+.ticket-val{color:var(--navy);font-weight:700;}
+.ticket-divider{border:none;border-top:2px dashed var(--gray2);margin:10px 0;}
+</style>
+</head>
+<body>
+<div class="phone">
+
+<!-- ====== SCREEN: MAIN ====== -->
+<div class="screen active" id="s-main">
+
+  <!-- Dynamic Map (Leaflet Real Map) -->
+  <div class="map-bg">
+    <div id="leaflet-map"></div>
+  </div>
+
+  <!-- Floating Mic Button -->
+  <button class="mic-float" onclick="window.location.href='vozaccesible.html'" aria-label="Asistente de voz" title="Doble tap volumen para activar">🎙️</button>
+
+  <!-- Header -->
+  <div class="main-header">
+    <button class="menu-btn" onclick="toggleSidebar()" aria-label="Abrir menú">
+      <div class="menu-line"></div><div class="menu-line"></div><div class="menu-line"></div>
+    </button>
+    <div class="header-mid">
+      <div class="header-greeting">¿A dónde vamos hoy?</div>
+      <div class="header-name">¡Hola, Juan!</div>
+    </div>
+    <div class="header-right">
+      <button class="notif-btn" onclick="showNotif()" aria-label="Notificaciones">
+        🔔<div class="notif-dot"></div>
+      </button>
+      <button class="avatar-btn" onclick="window.location.href='perfilusuario.html'" aria-label="Perfil">👤</button>
+    </div>
+  </div>
+
+  <!-- Route Card -->
+  <div class="route-card">
+    <div class="route-row">
+      <div class="route-dots">
+        <div class="route-dot-origin"></div>
+        <div class="route-line"></div>
+        <div class="route-dot-dest"></div>
+      </div>
+      <div class="route-stops">
+        <div class="route-stop">Talara</div>
+        <div class="route-stop" style="color:var(--orange);">Negritos</div>
+      </div>
+      <button class="route-switch" onclick="showToast('🔄 Ruta invertida')" aria-label="Invertir ruta">⇅</button>
+    </div>
+  </div>
+
+  <!-- Stop Nearby Card -->
+  <div class="stop-card" onclick="centerMapOnUser()">
+    <div class="stop-icon-wrap">🚌</div>
+    <div class="stop-info">
+      <div class="stop-title" id="stop-title">Tu paradero está cerca</div>
+      <div class="stop-dist" id="stop-dist">A 2 min · 450 m · Paradero Central</div>
+      <div class="stop-map-link">Ver en mapa →</div>
+    </div>
+    <div class="stop-arrow">›</div>
+  </div>
+
+  <!-- Map FABs -->
+  <div class="map-fab">
+    <button class="fab-btn" onclick="centerMapOnUser()" aria-label="Mi ubicación">📍</button>
+    <button class="fab-btn" onclick="if(leafletMap)leafletMap.zoomIn()" aria-label="Zoom">+</button>
+    <button class="fab-btn" onclick="if(leafletMap)leafletMap.zoomOut()" aria-label="Zoom out">−</button>
+    <button class="fab-btn" onclick="toggleAllRoutes()" aria-label="Ver todas las rutas">🧭</button>
+  </div>
+
+  <!-- Bottom Sheet -->
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-label">Acceso rápido</div>
+    <div class="quick-btns">
+      <button class="quick-btn active-nav" onclick="window.location.href='horarios.html'">
+        <div class="qb-icon">🕐</div>
+        <div class="qb-label">Horarios</div>
+      </button>
+      <button class="quick-btn" onclick="goTo('s-tarifas')">
+        <div class="qb-icon">💳</div>
+        <div class="qb-label">Tarifas</div>
+      </button>
+      <button class="quick-btn" onclick="window.location.href='rutasdisponibles.html'">
+        <div class="qb-icon">🗺️</div>
+        <div class="qb-label">Rutas</div>
+      </button>
+      <button class="quick-btn" onclick="window.location.href='centro_ayuda.html'">
+        <div class="qb-icon">❓</div>
+        <div class="qb-label">Ayuda</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="goTo('s-main')" aria-label="Inicio">
+      <span class="nav-icon">🏠</span><span class="nav-label" style="color:var(--orange);">Inicio</span>
+    </button>
+    <button class="nav-item" onclick="goTo('s-main')" aria-label="Mapa">
+      <span class="nav-icon">🗺️</span><span class="nav-label">Mapa</span>
+    </button>
+    <button class="nav-qr" onclick="openModal('modal-qr')" aria-label="Escanear QR">
+      <span style="font-size:26px;">⊞</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='chatinteligente.html'" aria-label="Chats">
+      <span class="nav-icon">💬</span><span class="nav-label">Chats</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='perfilusuario.html'" aria-label="Perfil">
+      <span class="nav-icon">👤</span><span class="nav-label">Perfil</span>
+    </button>
+  </div>
+</div><!-- /s-main -->
+
+<!-- ====== SIDEBAR ====== -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-header" style="cursor:pointer;" onclick="closeSidebar();window.location.href='perfilusuario.html'">
+    <div class="sidebar-avatar">👤</div>
+    <div class="sidebar-name">Juan Pérez</div>
+    <div class="sidebar-sub">juan.perez@gmail.com · Talara</div>
+  </div>
+  <div class="sidebar-menu">
+    <div class="sidebar-section">Principal</div>
+    <button class="sidebar-item active" onclick="closeSidebar();goTo('s-main')">
+      <span class="sidebar-item-icon">🏠</span>Inicio
+    </button>
+    <button class="sidebar-item" onclick="closeSidebar();goTo('s-main')">
+      <span class="sidebar-item-icon">🗺️</span>Mapa
+    </button>
+    <button class="sidebar-item" onclick="closeSidebar();window.location.href='rutasdisponibles.html'">
+      <span class="sidebar-item-icon">🛣️</span>Rutas
+    </button>
+    <button class="sidebar-item" onclick="closeSidebar();window.location.href='horarios.html'">
+      <span class="sidebar-item-icon">🕐</span>Horarios
+    </button>
+    <button class="sidebar-item" onclick="closeSidebar();goTo('s-tarifas')">
+      <span class="sidebar-item-icon">💳</span>Tarifas<span class="sidebar-badge">Nuevo</span>
+    </button>
+    <div class="sidebar-section">Mi cuenta</div>
+    <button class="sidebar-item" onclick="closeSidebar();window.location.href='perfilusuario.html'">
+      <span class="sidebar-item-icon">🧳</span>Mis viajes
+    </button>
+    <button class="sidebar-item" onclick="closeSidebar();window.location.href='chatinteligente.html'">
+      <span class="sidebar-item-icon">💬</span>Chat asistente<span class="sidebar-badge">3</span>
+    </button>
+    <button class="sidebar-item" onclick="closeSidebar();window.location.href='vozaccesible.html'">
+      <span class="sidebar-item-icon">🔊</span>Asistente de Voz
+    </button>
+    <div class="sidebar-section">Sistema</div>
+    <button class="sidebar-item" onclick="closeSidebar();window.location.href='ingresozonaadministrativa.html'">
+      <span class="sidebar-item-icon">🛡️</span>Panel administrativo
+    </button>
+    <button class="sidebar-item" onclick="closeSidebar();window.location.href='centro_ayuda.html'">
+      <span class="sidebar-item-icon">❓</span>Centro de ayuda
+    </button>
+    <button class="sidebar-item" onclick="closeSidebar();window.location.href='configuracion.html'">
+      <span class="sidebar-item-icon">⚙️</span>Configuración
+    </button>
+    <button class="sidebar-item" onclick="closeSidebar();showToast('👋 Cerrando sesión...');setTimeout(()=>window.location.href='INICIODESESIONtalaramove (1).html',1000)">
+      <span class="sidebar-item-icon">🚪</span>Cerrar sesión
+    </button>
+  </div>
+  <div class="sidebar-footer">
+    <div class="sidebar-version">TalaraMove v2.1.4 · Talara, Perú</div>
+  </div>
+</div>
+
+<!-- ====== SCREEN: TARIFAS ====== -->
+<div class="screen" id="s-tarifas">
+  <div class="screen-header">
+    <div class="sh-row">
+      <button class="back-btn" onclick="goBack('s-main')" aria-label="Volver">←</button>
+      <div class="sh-title">Tarifas y Reservas</div>
+    </div>
+    <div class="sh-sub">Reserva tu viaje y paga en línea</div>
+  </div>
+
+  <div style="padding:14px 16px 4px;background:var(--gray);">
+    <div class="tab-bar">
+      <button class="tab active" id="tab-reserva" onclick="switchTab('reserva')">🎟️ Reservar viaje</button>
+      <button class="tab" id="tab-resenia" onclick="switchTab('resenia')">⭐ Dejar reseña</button>
+    </div>
+  </div>
+
+  <!-- TAB: RESERVAR -->
+  <div class="scroll-area" id="panel-reserva">
+
+    <!-- Ruta -->
+    <div class="card">
+      <div class="card-title">Selecciona tu ruta</div>
+      <button class="route-option selected" id="ro1" onclick="selectRoute(1)">
+        <span class="ro-icon">🚌</span>
+        <div class="ro-info">
+          <div class="ro-name" id="name-ro1">Talara → Negritos</div>
+          <div class="ro-meta">45 min · Sale cada 30 min</div>
+        </div>
+        <span class="ro-price" id="price-ro1">S/ 3.00</span>
+        <div class="ro-check checked" id="rc1">✓</div>
+      </button>
+      <button class="route-option" id="ro2" onclick="selectRoute(2)">
+        <span class="ro-icon">🚌</span>
+        <div class="ro-info">
+          <div class="ro-name" id="name-ro2">Talara → Lobitos</div>
+          <div class="ro-meta">35 min · Sale cada 45 min</div>
+        </div>
+        <span class="ro-price" id="price-ro2">S/ 7.00</span>
+        <div class="ro-check" id="rc2"></div>
+      </button>
+      <button class="route-option" id="ro3" onclick="selectRoute(3)">
+        <span class="ro-icon">🚌</span>
+        <div class="ro-info">
+          <div class="ro-name" id="name-ro3">Talara → Los Órganos</div>
+          <div class="ro-meta">1h 10 min · Sale cada hora</div>
+        </div>
+        <span class="ro-price" id="price-ro3">S/ 9.00</span>
+        <div class="ro-check" id="rc3"></div>
+      </button>
+      <button class="route-option" id="ro4" onclick="selectRoute(4)">
+        <span class="ro-icon">🚌</span>
+        <div class="ro-info">
+          <div class="ro-name" id="name-ro4">Talara → El Alto</div>
+          <div class="ro-meta">50 min · Sale cada 40 min</div>
+        </div>
+        <span class="ro-price" id="price-ro4">S/ 8.00</span>
+        <div class="ro-check" id="rc4"></div>
+      </button>
+    </div>
+
+    <!-- Fecha y hora -->
+    <div class="card">
+      <div class="card-title">Fecha y hora</div>
+      <div class="dt-grid">
+        <div class="dt-field filled" id="dt-date" onclick="pickDate()">
+          <div class="dt-label">📅 Fecha</div>
+          <div class="dt-value" id="dt-date-val">Hoy, 17 mayo</div>
+        </div>
+        <div class="dt-field" id="dt-time" onclick="openModal('modal-time')">
+          <div class="dt-label">🕐 Hora</div>
+          <div class="dt-value" id="dt-time-val">Seleccionar</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Asientos -->
+    <div class="card">
+      <div class="card-title">Elige tu asiento</div>
+      <div class="seats-row" id="seats-row"></div>
+      <div style="display:flex;gap:14px;margin-top:12px;font-size:12px;color:var(--text2);">
+        <span style="display:flex;align-items:center;gap:5px;"><span style="width:14px;height:14px;background:var(--orange);border-radius:4px;display:inline-block;"></span>Seleccionado</span>
+        <span style="display:flex;align-items:center;gap:5px;"><span style="width:14px;height:14px;background:var(--gray2);border-radius:4px;display:inline-block;opacity:.5;"></span>Ocupado</span>
+        <span style="display:flex;align-items:center;gap:5px;"><span style="width:14px;height:14px;border:2px solid var(--gray2);border-radius:4px;display:inline-block;"></span>Disponible</span>
+      </div>
+    </div>
+
+    <!-- Pasajeros -->
+    <div class="card">
+      <div class="card-title">Número de pasajeros</div>
+      <div class="qty-row">
+        <button class="qty-btn" onclick="changeQty(-1)" aria-label="Reducir">−</button>
+        <div class="qty-val" id="qty-val">1</div>
+        <button class="qty-btn" onclick="changeQty(1)" aria-label="Aumentar">+</button>
+        <span style="font-size:13px;color:var(--text2);margin-left:8px;">pasajero(s)</span>
+      </div>
+    </div>
+
+    <!-- Pago -->
+    <div class="card">
+      <div class="card-title">Pago con billetera digital</div>
+      <div class="pay-methods">
+        <button class="pay-method selected" id="pm-yape" onclick="selectPay('yape')">
+          <div class="pm-logo" style="background:#6C1EDB;color:#fff;">Yape</div>
+          <div class="pm-info"><div class="pm-name">Yape</div><div class="pm-sub">BCP · Pago instantáneo</div></div>
+          <div class="pm-radio checked" id="pmr-yape"></div>
+        </button>
+        <button class="pay-method" id="pm-plin" onclick="selectPay('plin')">
+          <div class="pm-logo" style="background:#00C08B;color:#fff;">Plin</div>
+          <div class="pm-info"><div class="pm-name">Plin</div><div class="pm-sub">Interbank · BBVA · Scotiabank</div></div>
+          <div class="pm-radio" id="pmr-plin"></div>
+        </button>
+        <button class="pay-method" id="pm-bcp" onclick="selectPay('bcp')">
+          <div class="pm-logo" style="background:#013D8A;color:#fff;font-size:9px;">BCP</div>
+          <div class="pm-info"><div class="pm-name">Banca BCP</div><div class="pm-sub">Transferencia bancaria</div></div>
+          <div class="pm-radio" id="pmr-bcp"></div>
+        </button>
+        <button class="pay-method" id="pm-bbva" onclick="selectPay('bbva')">
+          <div class="pm-logo" style="background:#004481;color:#fff;font-size:9px;">BBVA</div>
+          <div class="pm-info"><div class="pm-name">BBVA Móvil</div><div class="pm-sub">Pago desde app BBVA</div></div>
+          <div class="pm-radio" id="pmr-bbva"></div>
+        </button>
+        <button class="pay-method" id="pm-inter" onclick="selectPay('inter')">
+          <div class="pm-logo" style="background:#006428;color:#fff;font-size:9px;">IBK</div>
+          <div class="pm-info"><div class="pm-name">Interbank</div><div class="pm-sub">Tu banco digital</div></div>
+          <div class="pm-radio" id="pmr-inter"></div>
+        </button>
+        <button class="pay-method" id="pm-efectivo" onclick="selectPay('efectivo')">
+          <div class="pm-logo" style="background:#F5A623;color:#fff;font-size:10px;">S/</div>
+          <div class="pm-info"><div class="pm-name">Efectivo en ruta</div><div class="pm-sub">Paga al conductor</div></div>
+          <div class="pm-radio" id="pmr-efectivo"></div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Código promo -->
+    <div class="card">
+      <div class="card-title">Código de descuento</div>
+      <div style="display:flex;gap:10px;">
+        <input type="text" id="promo-input" placeholder="Ej: TALARA10" style="flex:1;padding:12px 14px;border:2px solid var(--gray2);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:all .2s;" onfocus="this.style.borderColor='var(--orange)'" onblur="this.style.borderColor='var(--gray2)'">
+        <button class="btn-primary" onclick="applyPromo()" style="padding:12px 18px;font-size:13px;">Aplicar</button>
+      </div>
+      <div id="promo-msg" style="font-size:12px;margin-top:8px;display:none;"></div>
+    </div>
+
+    <!-- Summary bar -->
+    <div class="summary-bar">
+      <div>
+        <div class="sum-label">Total a pagar</div>
+        <div class="sum-price" id="total-price">S/ 3.50</div>
+      </div>
+      <button class="btn-primary" onclick="processPago()">Reservar y pagar →</button>
+    </div>
+  </div>
+
+  <!-- TAB: RESEÑA -->
+  <div class="scroll-area" id="panel-resenia" style="display:none;">
+    <div class="card">
+      <div class="card-title">Tu último viaje</div>
+      <div style="background:var(--gray);border-radius:var(--radius-sm);padding:14px;display:flex;align-items:center;gap:12px;">
+        <span style="font-size:28px;">🚌</span>
+        <div>
+          <div style="font-weight:700;color:var(--text);font-size:14px;">Talara → Negritos</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:2px;">Hoy · 10:30 am · Conductor: Carlos M.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">¿Cómo fue tu experiencia?</div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:12px;">Toca las estrellas para calificar</p>
+      <div class="stars-row" id="stars-row">
+        <span class="star" onclick="setStar(1)">⭐</span>
+        <span class="star" onclick="setStar(2)">⭐</span>
+        <span class="star" onclick="setStar(3)">⭐</span>
+        <span class="star" onclick="setStar(4)">⭐</span>
+        <span class="star" onclick="setStar(5)">⭐</span>
+      </div>
+      <div style="text-align:center;font-size:13px;color:var(--text2);margin-top:4px;" id="star-label">Sin calificar</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">¿Qué destacas del viaje?</div>
+      <div class="chip-row" id="chips-row">
+        <button class="chip" onclick="toggleChip(this)">✅ Puntual</button>
+        <button class="chip" onclick="toggleChip(this)">😊 Amable</button>
+        <button class="chip" onclick="toggleChip(this)">🚌 Bus limpio</button>
+        <button class="chip" onclick="toggleChip(this)">💨 Rápido</button>
+        <button class="chip" onclick="toggleChip(this)">💰 Buen precio</button>
+        <button class="chip" onclick="toggleChip(this)">🎵 Buena música</button>
+        <button class="chip" onclick="toggleChip(this)">❄️ Aire fresco</button>
+        <button class="chip" onclick="toggleChip(this)">⚠️ Llegó tarde</button>
+        <button class="chip" onclick="toggleChip(this)">😤 Mal trato</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Deja tu comentario</div>
+      <textarea class="textarea-field" id="review-text" rows="4" placeholder="Cuéntanos cómo fue tu experiencia en detalle..."></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+        <span style="font-size:11px;color:var(--text3);" id="char-count">0 / 300 caracteres</span>
+        <span style="font-size:11px;color:var(--text3);">Reseña anónima</span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:90px;">
+      <div class="card-title">Califica al conductor</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--navy3));display:flex;align-items:center;justify-content:center;font-size:22px;">👤</div>
+        <div>
+          <div style="font-weight:700;color:var(--text);">Carlos Mendoza</div>
+          <div style="font-size:12px;color:var(--text2);">Conductor · 247 viajes realizados</div>
+        </div>
+        <div style="margin-left:auto;text-align:center;">
+          <div style="font-family:'Nunito',sans-serif;font-size:20px;font-weight:900;color:var(--orange);">4.8</div>
+          <div style="font-size:10px;color:var(--text2);">Promedio</div>
+        </div>
+      </div>
+      <div class="stars-row" id="driver-stars-row" style="justify-content:flex-start;">
+        <span class="star" style="font-size:26px;" onclick="setDriverStar(1)">⭐</span>
+        <span class="star" style="font-size:26px;" onclick="setDriverStar(2)">⭐</span>
+        <span class="star" style="font-size:26px;" onclick="setDriverStar(3)">⭐</span>
+        <span class="star" style="font-size:26px;" onclick="setDriverStar(4)">⭐</span>
+        <span class="star" style="font-size:26px;" onclick="setDriverStar(5)">⭐</span>
+      </div>
+      <button class="btn-primary btn-full" onclick="submitReview()">Enviar reseña →</button>
+    </div>
+  </div>
+</div><!-- /s-tarifas -->
+
+<!-- ====== SCREEN: SUCCESS PAYMENT ====== -->
+<div class="screen" id="s-success-pay" style="background:var(--gray);">
+  <div style="height:44px;flex-shrink:0;background:#fff;"></div>
+  <div class="success-wrap">
+    <div class="success-circle">🎟️</div>
+    <div class="success-title">¡Reserva confirmada!</div>
+    <div class="success-sub">Tu viaje ha sido reservado exitosamente. Muestra este ticket al conductor.</div>
+    <div class="success-ticket" style="width:100%;">
+      <div class="ticket-row"><span class="ticket-label">Ruta</span><span class="ticket-val" id="tick-ruta">Talara → Negritos</span></div>
+      <div class="ticket-row"><span class="ticket-label">Fecha</span><span class="ticket-val" id="tick-fecha">Hoy, 17 mayo</span></div>
+      <div class="ticket-row"><span class="ticket-label">Hora</span><span class="ticket-val" id="tick-hora">10:30 am</span></div>
+      <div class="ticket-row"><span class="ticket-label">Asiento</span><span class="ticket-val" id="tick-asiento">A3</span></div>
+      <div class="ticket-row"><span class="ticket-label">Pasajeros</span><span class="ticket-val" id="tick-pax">1</span></div>
+      <hr class="ticket-divider">
+      <div class="ticket-row"><span class="ticket-label" style="color:var(--orange);font-size:15px;">Total pagado</span><span class="ticket-val" style="color:var(--orange);font-family:'Nunito',sans-serif;font-size:18px;font-weight:900;" id="tick-total">S/ 3.50</span></div>
+      <div style="text-align:center;margin-top:14px;">
+        <div style="font-size:36px;letter-spacing:6px;color:var(--navy);font-family:monospace;font-weight:700;" id="tick-code">TLR-2847</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px;">Código de viaje</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;width:100%;">
+      <button class="btn-primary" style="flex:1;" onclick="TM.shareTrip(routeData[selectedRoute].name, routeData[selectedRoute].price)">📤 Compartir</button>
+      <button class="btn-primary" style="flex:1;background:var(--navy);" onclick="goBack('s-main')">Ir al inicio</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== SCREEN: SUCCESS REVIEW ====== -->
+<div class="screen" id="s-success-review" style="background:var(--gray);">
+  <div style="height:44px;flex-shrink:0;background:#fff;"></div>
+  <div class="success-wrap">
+    <div class="success-circle">⭐</div>
+    <div class="success-title">¡Gracias por tu reseña!</div>
+    <div class="success-sub">Tu opinión ayuda a mejorar el servicio para todos los usuarios de TalaraMove.</div>
+    <div class="success-ticket" style="width:100%;">
+      <div style="text-align:center;padding:8px 0;">
+        <div style="font-size:28px;" id="review-stars-display">⭐⭐⭐⭐⭐</div>
+        <div style="font-size:14px;color:var(--text2);margin-top:6px;" id="review-summary">Viaje excelente</div>
+      </div>
+    </div>
+    <button class="btn-primary" style="width:100%;max-width:300px;" onclick="goBack('s-main')">Volver al inicio</button>
+  </div>
+</div>
+
+<!-- ====== MODAL: TIME PICKER ====== -->
+<div class="modal-overlay" id="modal-time">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Selecciona la hora</div>
+    <div class="modal-sub">Elige el horario de salida</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button class="route-option" onclick="pickTime('06:00 am')"><span class="ro-icon">🌅</span><div class="ro-info"><div class="ro-name">06:00 am</div><div class="ro-meta">3 asientos</div></div></button>
+      <button class="route-option" onclick="pickTime('07:30 am')"><span class="ro-icon">☀️</span><div class="ro-info"><div class="ro-name">07:30 am</div><div class="ro-meta">8 asientos</div></div></button>
+      <button class="route-option" onclick="pickTime('09:00 am')"><span class="ro-icon">☀️</span><div class="ro-info"><div class="ro-name">09:00 am</div><div class="ro-meta">12 asientos</div></div></button>
+      <button class="route-option" onclick="pickTime('10:30 am')"><span class="ro-icon">⏰</span><div class="ro-info"><div class="ro-name">10:30 am</div><div class="ro-meta">5 asientos</div></div></button>
+      <button class="route-option" onclick="pickTime('12:00 pm')"><span class="ro-icon">🌤️</span><div class="ro-info"><div class="ro-name">12:00 pm</div><div class="ro-meta">15 asientos</div></div></button>
+      <button class="route-option" onclick="pickTime('02:30 pm')"><span class="ro-icon">🌤️</span><div class="ro-info"><div class="ro-name">02:30 pm</div><div class="ro-meta">10 asientos</div></div></button>
+      <button class="route-option" onclick="pickTime('04:00 pm')"><span class="ro-icon">🌇</span><div class="ro-info"><div class="ro-name">04:00 pm</div><div class="ro-meta">7 asientos</div></div></button>
+      <button class="route-option" onclick="pickTime('06:30 pm')"><span class="ro-icon">🌆</span><div class="ro-info"><div class="ro-name">06:30 pm</div><div class="ro-meta">14 asientos</div></div></button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: QR -->
+<div class="modal-overlay" id="modal-qr">
+  <div class="modal" style="text-align:center;">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Escanear QR</div>
+    <div class="modal-sub">Acerca tu cámara al código del paradero o del bus</div>
+    <div style="width:200px;height:200px;background:var(--gray);border-radius:20px;margin:20px auto;display:flex;align-items:center;justify-content:center;position:relative;border:3px solid var(--orange);">
+      <div style="position:absolute;top:10px;left:10px;width:24px;height:24px;border-top:4px solid var(--orange);border-left:4px solid var(--orange);border-radius:4px 0 0 0;"></div>
+      <div style="position:absolute;top:10px;right:10px;width:24px;height:24px;border-top:4px solid var(--orange);border-right:4px solid var(--orange);border-radius:0 4px 0 0;"></div>
+      <div style="position:absolute;bottom:10px;left:10px;width:24px;height:24px;border-bottom:4px solid var(--orange);border-left:4px solid var(--orange);border-radius:0 0 0 4px;"></div>
+      <div style="position:absolute;bottom:10px;right:10px;width:24px;height:24px;border-bottom:4px solid var(--orange);border-right:4px solid var(--orange);border-radius:0 0 4px 0;"></div>
+      <span style="font-size:50px;opacity:0.3;">⊞</span>
+      <div style="position:absolute;top:50%;left:0;right:0;height:2px;background:rgba(245,166,35,0.7);animation:scan 1.5s ease-in-out infinite;"></div>
+    </div>
+    <button class="btn-primary btn-full" onclick="closeModal('modal-qr');showToast('✅ QR escaneado correctamente')">Cerrar</button>
+  </div>
+</div>
+
+<!-- NOTIFICATION PANEL -->
+<div class="modal-overlay" id="modal-notif">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Notificaciones</div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+      <div style="display:flex;gap:12px;align-items:flex-start;padding:12px;background:var(--orange-lt);border-radius:var(--radius-sm);border-left:3px solid var(--orange);">
+        <span style="font-size:22px;">🚌</span>
+        <div><div style="font-size:14px;font-weight:700;color:var(--text);">Bus llegando en 3 min</div><div style="font-size:12px;color:var(--text2);margin-top:2px;">Paradero Central Talara · Ruta Negritos</div><div style="font-size:11px;color:var(--text3);margin-top:3px;">Hace 1 min</div></div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start;padding:12px;background:var(--gray);border-radius:var(--radius-sm);">
+        <span style="font-size:22px;">💳</span>
+        <div><div style="font-size:14px;font-weight:700;color:var(--text);">Pago confirmado</div><div style="font-size:12px;color:var(--text2);margin-top:2px;">S/ 3.50 · Yape · Ticket TLR-2847</div><div style="font-size:11px;color:var(--text3);margin-top:3px;">Hace 15 min</div></div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start;padding:12px;background:var(--gray);border-radius:var(--radius-sm);">
+        <span style="font-size:22px;">⭐</span>
+        <div><div style="font-size:14px;font-weight:700;color:var(--text);">¡Califica tu viaje!</div><div style="font-size:12px;color:var(--text2);margin-top:2px;">¿Cómo estuvo tu viaje de hoy?</div><div style="font-size:11px;color:var(--text3);margin-top:3px;">Hace 2 horas</div></div>
+      </div>
+    </div>
+    <button class="btn-primary btn-full" onclick="closeModal('modal-notif')">Cerrar</button>
+  </div>
+</div>
+
+<!-- FLASH NOTIFICATION -->
+<div class="notif-flash" id="notif-flash"></div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- SCAN animation -->
+<style>@keyframes scan{0%{transform:translateY(-80px);}100%{transform:translateY(80px);}}</style>
+
+<script>
+// ========== NAVIGATION ==========
+function goTo(id){
+  const cur=document.querySelector('.screen.active');
+  if(cur){cur.classList.remove('active');setTimeout(()=>cur.classList.remove('slide-out'),350);cur.classList.add('slide-out');}
+  document.getElementById(id).classList.add('active');
+}
+function goBack(id){
+  const cur=document.querySelector('.screen.active');
+  if(cur)cur.classList.remove('active');
+  document.getElementById(id).classList.add('active');
+}
+
+// ========== SIDEBAR ==========
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-overlay').classList.toggle('open');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+
+// ========== MODALS ==========
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+});
+
+// ========== NOTIFICATION ==========
+function showNotif(){
+  const flash=document.getElementById('notif-flash');
+  flash.classList.add('show');
+  setTimeout(()=>flash.classList.remove('show'),500);
+  setTimeout(()=>openModal('modal-notif'),200);
+}
+
+// ========== TOAST ==========
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.display='block';
+  clearTimeout(window._tt);window._tt=setTimeout(()=>t.style.display='none',2600);
+}
+
+// ========== TABS ==========
+function switchTab(tab){
+  document.getElementById('tab-reserva').classList.toggle('active',tab==='reserva');
+  document.getElementById('tab-resenia').classList.toggle('active',tab==='resenia');
+  document.getElementById('panel-reserva').style.display=tab==='reserva'?'block':'none';
+  document.getElementById('panel-resenia').style.display=tab==='resenia'?'block':'none';
+}
+
+// ========== ROUTE SELECT (uses centralized TM config) ==========
+let routeData={
+  1:{name:'Talara → Negritos',price:3.00},
+  2:{name:'Talara → Lobitos',price:7.00},
+  3:{name:'Talara → Los Órganos',price:9.00},
+  4:{name:'Talara → El Alto',price:8.00}
+};
+let selectedRoute=1,qty=1,selectedPay='yape',selectedSeat=null,selectedTime='';
+let promoApplied=false;
+
+function updateDynamicPricing() {
+  const prices = TM.getPrices();
+  routeData[1].price = prices[1];
+  routeData[2].price = prices[2];
+  routeData[3].price = prices[3];
+  routeData[4].price = prices[4];
+
+  [1, 2, 3, 4].forEach(i => {
+    const el = document.getElementById('price-ro' + i);
+    if (el) el.textContent = 'S/ ' + routeData[i].price.toFixed(2);
+  });
+  updateTotal();
+
+  // Check for tariff change notification
+  const changeMsg = TM.checkHorarioChange();
+  if (changeMsg) showToast(changeMsg);
+}
+document.addEventListener('DOMContentLoaded', updateDynamicPricing);
+setInterval(updateDynamicPricing, 60000);
+
+// ========== LEAFLET MAP ==========
+let leafletMap = null;
+let userMarker = null;
+let routeLayers = [];
+let allRoutesVisible = false;
+
+function initLeafletMap() {
+  leafletMap = L.map('leaflet-map', {
+    center: TM.COORDS.talara,
+    zoom: 12,
+    zoomControl: false,
+    attributionControl: true
+  });
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap'
+  }).addTo(leafletMap);
+
+  // Draw all 4 routes
+  const prices = TM.getPrices();
+  [1,2,3,4].forEach(id => {
+    const poly = L.polyline(TM.POLYLINES[id], {
+      color: TM.ROUTE_COLORS[id], weight: 4, opacity: 0.8
+    }).addTo(leafletMap);
+    routeLayers.push(poly);
+
+    // Destination marker
+    const destKey = id===1?'negritos':id===2?'lobitos':id===3?'organos':'alto';
+    const destCoord = TM.COORDS[destKey];
+    L.marker(destCoord).addTo(leafletMap)
+      .bindPopup('<b>' + TM.ROUTE_NAMES[id] + '</b><br>Tarifa: S/ ' + prices[id].toFixed(2) +
+        '<br>Duración: ' + TM.ROUTE_DURATION[id] +
+        '<br><button onclick="selectRouteFromMap(' + id + ')" style="margin-top:6px;padding:6px 12px;background:#F5A623;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:700;">Solicitar viaje</button>');
+  });
+
+  // Talara origin marker
+  L.marker(TM.COORDS.talara).addTo(leafletMap)
+    .bindPopup('<b>Terminal Talara</b><br>Punto de partida');
+
+  // Stop markers
+  [1,2,3,4].forEach(id => {
+    TM.STOPS[id].forEach(stop => {
+      L.circleMarker(stop.coord, {radius:5, color:TM.ROUTE_COLORS[id], fillColor:TM.ROUTE_COLORS[id], fillOpacity:0.8})
+        .addTo(leafletMap).bindPopup('<b>' + stop.name + '</b><br>Ruta: ' + TM.ROUTE_NAMES[id]);
+    });
+  });
+
+  // Geolocation
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      const lat = pos.coords.latitude, lon = pos.coords.longitude;
+      userMarker = L.circleMarker([lat, lon], {
+        radius: 8, color: '#3B82F6', fillColor: '#3B82F6', fillOpacity: 1
+      }).addTo(leafletMap).bindPopup('📍 Tu ubicación');
+      
+      // Geocerca check
+      const geo = TM.isInsideGeocerca(lat, lon);
+      if (geo.inside) {
+        document.getElementById('stop-title').textContent = 'Estás en zona: ' + geo.zone;
+        document.getElementById('stop-dist').textContent = 'A ' + geo.dist + ' km del centro';
+      } else {
+        document.getElementById('stop-title').textContent = '⚠️ Zona no cubierta';
+        document.getElementById('stop-dist').textContent = 'Debes estar en Talara o cercanías para solicitar viaje';
+      }
+    }, () => {
+      console.log('Geolocation denied');
+    });
+  }
+
+  // Invalidate size after animation
+  setTimeout(() => leafletMap.invalidateSize(), 500);
+}
+
+function centerMapOnUser() {
+  if (userMarker && leafletMap) {
+    leafletMap.setView(userMarker.getLatLng(), 14);
+    showToast('📍 Centrando en tu ubicación');
+  } else {
+    showToast('📍 Ubicación no disponible, solicitando permisos...');
+    navigator.geolocation && navigator.geolocation.getCurrentPosition(pos => {
+      leafletMap.setView([pos.coords.latitude, pos.coords.longitude], 14);
+    });
+  }
+}
+
+function toggleAllRoutes() {
+  if (leafletMap) {
+    const bounds = L.latLngBounds([TM.COORDS.talara, TM.COORDS.negritos, TM.COORDS.lobitos, TM.COORDS.organos, TM.COORDS.alto]);
+    leafletMap.fitBounds(bounds, {padding: [30, 30]});
+    showToast('🧭 Mostrando todas las rutas');
+  }
+}
+
+function selectRouteFromMap(id) {
+  goTo('s-tarifas');
+  selectRoute(id);
+  showToast('🎟️ Ruta: ' + TM.ROUTE_NAMES[id]);
+}
+
+document.addEventListener('DOMContentLoaded', initLeafletMap);
+
+// Request notification permission
+if ('Notification' in window && Notification.permission === 'default') {
+  Notification.requestPermission();
+}
+
+function selectRoute(n){
+  [1,2,3,4].forEach(i=>{
+    document.getElementById('ro'+i).classList.toggle('selected',i===n);
+    const chk=document.getElementById('rc'+i);
+    chk.classList.toggle('checked',i===n);
+    chk.textContent=i===n?'✓':'';
+  });
+  selectedRoute=n;updateTotal();
+}
+
+function updateTotal(){
+  const base=routeData[selectedRoute].price;
+  let total=base*qty;
+  if(promoApplied)total=total*0.9;
+  document.getElementById('total-price').textContent='S/ '+total.toFixed(2);
+}
+
+// ========== QTY ==========
+function changeQty(d){
+  qty=Math.max(1,Math.min(8,qty+d));
+  document.getElementById('qty-val').textContent=qty;
+  updateTotal();
+}
+
+// ========== SEATS ==========
+const occupied=[3,7,11,15];
+function initSeats(){
+  const row=document.getElementById('seats-row');
+  for(let i=1;i<=20;i++){
+    const s=document.createElement('button');
+    s.className='seat'+(occupied.includes(i)?' occupied':'');
+    s.textContent=(i<=4?'A':i<=8?'B':i<=12?'C':i<=16?'D':'E')+(((i-1)%4)+1);
+    s.setAttribute('aria-label','Asiento '+s.textContent);
+    if(!occupied.includes(i))s.onclick=()=>selectSeat(s,i);
+    else s.disabled=true;
+    row.appendChild(s);
+  }
+}
+function selectSeat(el,n){
+  document.querySelectorAll('.seat').forEach(s=>s.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedSeat=el.textContent;
+}
+initSeats();
+
+// ========== DATE ==========
+function pickDate(){
+  const today=new Date();
+  const opts={weekday:'long',day:'numeric',month:'long'};
+  document.getElementById('dt-date-val').textContent=today.toLocaleDateString('es-PE',opts);
+  document.getElementById('dt-date').classList.add('filled');
+}
+
+// ========== TIME ==========
+function pickTime(t){
+  selectedTime=t;
+  document.getElementById('dt-time-val').textContent=t;
+  document.getElementById('dt-time').classList.add('filled');
+  closeModal('modal-time');
+  showToast('✅ Hora seleccionada: '+t);
+}
+
+// ========== PAYMENT ==========
+function selectPay(id){
+  const methods=['yape','plin','bcp','bbva','inter','efectivo'];
+  methods.forEach(m=>{
+    document.getElementById('pm-'+m).classList.toggle('selected',m===id);
+    const r=document.getElementById('pmr-'+m);
+    r.classList.toggle('checked',m===id);
+  });
+  selectedPay=id;
+}
+
+// ========== PROMO ==========
+function applyPromo(){
+  const val=document.getElementById('promo-input').value.toUpperCase().trim();
+  const msg=document.getElementById('promo-msg');
+  msg.style.display='block';
+  if(val==='TALARA10'||val==='MOVE20'){
+    promoApplied=true;
+    msg.textContent='✅ ¡Código aplicado! 10% de descuento';msg.style.color='var(--green)';
+    updateTotal();
+  } else {
+    promoApplied=false;
+    msg.textContent='❌ Código inválido o vencido.';msg.style.color='var(--red)';
+    updateTotal();
+  }
+}
+
+// ========== PAGO ==========
+function processPago(){
+  if(!selectedTime){showToast('⚠️ Por favor selecciona una hora');return;}
+  if(!selectedSeat){showToast('⚠️ Por favor elige un asiento');return;}
+  document.getElementById('tick-ruta').textContent=routeData[selectedRoute].name;
+  document.getElementById('tick-hora').textContent=selectedTime;
+  document.getElementById('tick-asiento').textContent=selectedSeat;
+  document.getElementById('tick-pax').textContent=qty;
+  document.getElementById('tick-total').textContent=document.getElementById('total-price').textContent;
+  const code='TLR-'+(Math.floor(Math.random()*9000)+1000);
+  document.getElementById('tick-code').textContent=code;
+  goTo('s-success-pay');
+}
+
+// ========== STARS ==========
+let starVal=0,driverStarVal=0;
+const starLabels=['','Muy malo 😞','Malo 😕','Regular 😐','Bueno 😊','Excelente 🤩'];
+function setStar(n){
+  starVal=n;
+  document.querySelectorAll('#stars-row .star').forEach((s,i)=>{s.classList.toggle('lit',i<n);});
+  document.getElementById('star-label').textContent=starLabels[n];
+}
+function setDriverStar(n){
+  driverStarVal=n;
+  document.querySelectorAll('#driver-stars-row .star').forEach((s,i)=>{s.classList.toggle('lit',i<n);});
+}
+
+// ========== CHIPS ==========
+function toggleChip(el){el.classList.toggle('selected');}
+
+// ========== CHAR COUNT ==========
+document.addEventListener('DOMContentLoaded',()=>{
+  const ta=document.getElementById('review-text');
+  if(ta)ta.addEventListener('input',()=>{
+    const l=ta.value.length;
+    document.getElementById('char-count').textContent=l+' / 300 caracteres';
+    if(l>280)document.getElementById('char-count').style.color='var(--red)';
+    else document.getElementById('char-count').style.color='var(--text3)';
+    if(ta.value.length>300)ta.value=ta.value.substring(0,300);
+  });
+});
+
+// ========== SUBMIT REVIEW ==========
+function submitReview(){
+  if(!starVal){showToast('⭐ Por favor califica el viaje primero');return;}
+  const stars='⭐'.repeat(starVal);
+  document.getElementById('review-stars-display').textContent=stars;
+  document.getElementById('review-summary').textContent=starLabels[starVal]+' – Gracias por tu feedback!';
+  goTo('s-success-review');
+}
+
+// ========== CLOCK ==========
+function updateClock(){
+  const now=new Date();
+  const h=now.getHours().toString().padStart(2,'0');
+  const m=now.getMinutes().toString().padStart(2,'0');
+  document.querySelectorAll('.sbar-time').forEach(el=>el.textContent=h+':'+m);
+}
+updateClock();setInterval(updateClock,30000);
+
+// ========== URL QUERY PARAMS HANDLER ==========
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const openParam = params.get('open');
+  const routeParam = params.get('route');
+  
+  if (openParam === 'tarifas') {
+    goTo('s-tarifas');
+    if (routeParam) {
+      const routeId = parseInt(routeParam, 10);
+      if (routeId >= 1 && routeId <= 4) {
+        selectRoute(routeId);
+        showToast('🎟️ Ruta seleccionada: ' + routeData[routeId].name);
+      }
+    }
+  } else if (openParam === 'qr') {
+    openModal('modal-qr');
+  } else if (openParam === 'map') {
+    showToast('🗺️ Cargando vista de mapa...');
+  }
+});
+
+// ========== GLOBAL VOICE ASSISTANT ACTIVATION ==========
+let volKeyCount = 0;
+let volKeyTimer = null;
+window.addEventListener('keyup', (e) => {
+    if(e.key === 'AudioVolumeUp' || e.key === 'AudioVolumeDown' || e.key.toLowerCase() === 'v'){
+        volKeyCount++;
+        clearTimeout(volKeyTimer);
+        if(volKeyCount >= 2){
+            volKeyCount = 0;
+            showToast('🎙️ Activando asistente de voz...');
+            setTimeout(() => {
+                window.location.href = 'vozaccesible.html';
+            }, 800);
+        } else {
+            volKeyTimer = setTimeout(() => { volKeyCount = 0; }, 500);
+        }
+    }
+});
+</script>
+</body>
+</html>

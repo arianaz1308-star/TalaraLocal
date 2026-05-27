@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Chat Inteligente – TalaraMove</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --navy:#0D1B35;--navy2:#162040;--navy3:#1d2d50;
+  --orange:#F5A623;--orange2:#E8940F;--orange-lt:rgba(245,166,35,0.12);
+  --white:#fff;--gray:#f0f2f8;--gray2:#e8eaf0;
+  --text:#1a2340;--text2:#5a6480;--text3:#9ba3bc;
+  --green:#10B981;--red:#EF4444;
+  --radius:20px;--radius-sm:14px;
+  --shadow:0 4px 20px rgba(13,27,53,0.08);
+  --shadow-lg:0 12px 36px rgba(13,27,53,0.15);
+}
+body{
+  font-family:'Outfit',sans-serif;
+  background:#1a1a2e;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  padding:16px;
+}
+.phone{
+  width:390px;
+  height:844px;
+  background:var(--gray);
+  border-radius:44px;
+  overflow:hidden;
+  position:relative;
+  box-shadow:0 0 0 10px #0a0a0f,0 30px 80px rgba(0,0,0,0.7);
+  border:1px solid rgba(255,255,255,0.06);
+  display:flex;
+  flex-direction:column;
+}
+
+/* HEADER */
+.header{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy3) 100%);
+  color:white;
+  padding:52px 20px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-shrink:0;
+}
+.header-left{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.back-btn{
+  width:36px;
+  height:36px;
+  border-radius:10px;
+  background:rgba(255,255,255,0.12);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  cursor:pointer;
+  font-size:16px;
+  transition:all .2s;
+  color:white;
+  border:none;
+}
+.back-btn:hover{
+  background:rgba(255,255,255,0.2);
+}
+.avatar{
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--orange),var(--orange2));
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:22px;
+  color:white;
+  border:2px solid rgba(255,255,255,0.2);
+}
+.assistant-info h2{
+  font-family:'Nunito',sans-serif;
+  font-size:16px;
+  font-weight:900;
+}
+.online{
+  margin-top:2px;
+  color:#10B981;
+  font-size:11px;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+.online-dot{
+  width:6px;
+  height:6px;
+  background:#10B981;
+  border-radius:50%;
+  display:inline-block;
+  animation:pulse 1.8s infinite;
+}
+@keyframes pulse{
+  0%{transform:scale(0.85);opacity:0.5;}
+  50%{transform:scale(1.2);opacity:1;}
+  100%{transform:scale(0.85);opacity:0.5;}
+}
+.menu-btn{
+  background:none;
+  border:none;
+  color:white;
+  font-size:18px;
+  cursor:pointer;
+  opacity:0.8;
+  padding:4px;
+}
+.menu-btn:hover{
+  opacity:1;
+}
+
+/* CHAT AREA */
+.chat-container{
+  flex:1;
+  padding:20px;
+  overflow-y:auto;
+  scrollbar-width:none;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.chat-container::-webkit-scrollbar{
+  display:none;
+}
+
+/* MESSAGES */
+.message{
+  max-width:80%;
+  padding:12px 16px;
+  border-radius:18px;
+  font-size:14px;
+  line-height:1.5;
+  animation:fadeUp .3s cubic-bezier(.4,0,.2,1) both;
+}
+.assistant{
+  background:white;
+  color:var(--text);
+  align-self:flex-start;
+  border-top-left-radius:4px;
+  box-shadow:var(--shadow);
+}
+.user{
+  background:linear-gradient(135deg,var(--orange) 0%,var(--orange2) 100%);
+  color:white;
+  align-self:flex-end;
+  border-top-right-radius:4px;
+  box-shadow:0 4px 12px rgba(245,166,35,0.25);
+}
+.action-link{
+  display:inline-block;
+  margin-top:8px;
+  color:var(--orange2);
+  font-weight:700;
+  text-decoration:none;
+  font-size:13px;
+  cursor:pointer;
+}
+.action-link:hover{
+  text-decoration:underline;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(12px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* FUNCTIONS / SUGGESTIONS */
+.functions-wrapper{
+  padding:8px 0;
+  flex-shrink:0;
+}
+.functions{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:0 20px 8px;
+  scrollbar-width:none;
+}
+.functions::-webkit-scrollbar{
+  display:none;
+}
+.function-btn{
+  background:var(--navy);
+  color:white;
+  border:none;
+  padding:10px 16px;
+  border-radius:20px;
+  white-space:nowrap;
+  cursor:pointer;
+  font-size:13px;
+  font-weight:600;
+  font-family:'Outfit',sans-serif;
+  transition:all .2s;
+  box-shadow:var(--shadow);
+}
+.function-btn:hover{
+  background:var(--orange);
+  transform:translateY(-1px);
+}
+
+/* INPUT AREA */
+.input-area-wrap{
+  padding:10px 20px 90px;
+  flex-shrink:0;
+}
+.input-area{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.input-box{
+  flex:1;
+  background:white;
+  border-radius:24px;
+  padding:6px 14px;
+  display:flex;
+  align-items:center;
+  box-shadow:var(--shadow);
+  border:2px solid transparent;
+  transition:all .3s;
+}
+.input-box:focus-within{
+  border-color:var(--orange);
+}
+.input-box input{
+  flex:1;
+  border:none;
+  outline:none;
+  padding:8px 4px;
+  font-size:14px;
+  font-family:'Outfit',sans-serif;
+  color:var(--text);
+}
+.input-box input::placeholder{
+  color:var(--text3);
+}
+.send-btn{
+  width:42px;
+  height:42px;
+  border:none;
+  border-radius:50%;
+  background:linear-gradient(135deg,var(--navy),var(--navy3));
+  color:white;
+  font-size:16px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:all .2s;
+  box-shadow:var(--shadow);
+  flex-shrink:0;
+}
+.send-btn:hover{
+  background:var(--orange);
+  transform:scale(1.05);
+}
+
+/* NAVBAR */
+.navbar{
+  position:absolute;
+  bottom:0;
+  left:0;right:0;
+  height:74px;
+  background:white;
+  display:flex;
+  justify-content:space-around;
+  padding:0 8px 12px;
+  border-top:1px solid var(--gray2);
+  z-index:40;
+}
+.nav-item{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  cursor:pointer;
+  padding:6px 14px;
+  border-radius:12px;
+  transition:all .2s;
+  border:none;
+  background:none;
+  color:var(--text2);
+}
+.nav-item:hover{
+  background:var(--orange-lt);
+}
+.nav-item.active{
+  color:var(--orange);
+}
+.nav-item i{
+  font-size:20px;
+}
+.nav-label{
+  font-size:10px;
+  font-weight:700;
+}
+.nav-item.active .nav-label{
+  color:var(--orange);
+}
+
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <button class="back-btn" onclick="window.location.href='pantalla1talaramove_main.html'" aria-label="Volver">
+        <i class="fa-solid fa-arrow-left"></i>
+      </button>
+      <div class="avatar">🤖</div>
+      <div class="assistant-info">
+        <h2>Asistente TalaraMove</h2>
+        <div class="online">
+          <span class="online-dot"></span>En línea
+        </div>
+      </div>
+    </div>
+    <button class="menu-btn" aria-label="Menú opciones" onclick="quickQuestion('Recomiéndame una ruta rápida')">
+      <i class="fa-solid fa-ellipsis-vertical"></i>
+    </button>
+  </div>
+
+  <!-- CHAT -->
+  <div class="chat-container" id="chatContainer">
+    <div class="message assistant">
+      ¡Hola! 👋 Soy tu asistente inteligente de <strong>TalaraMove</strong>.
+    </div>
+    <div class="message assistant">
+      Puedo ayudarte a consultar tarifas, ver rutas disponibles, conocer los horarios y darte recomendaciones en tiempo real.
+    </div>
+  </div>
+
+  <!-- SUGGESTIONS -->
+  <div class="functions-wrapper">
+    <div class="functions">
+      <button class="function-btn" onclick="quickQuestion('¿Cuánto cuesta ir a Negritos?')">Tarifas</button>
+      <button class="function-btn" onclick="quickQuestion('Mostrar rutas disponibles')">Rutas</button>
+      <button class="function-btn" onclick="quickQuestion('¿Qué horarios hay para Lobitos?')">Horarios</button>
+      <button class="function-btn" onclick="quickQuestion('Recomiéndame una ruta rápida')">Recomendaciones</button>
+    </div>
+  </div>
+
+  <!-- INPUT AREA -->
+  <div class="input-area-wrap">
+    <div class="input-area">
+      <div class="input-box">
+        <input type="text" id="userInput" placeholder="Pregúntame o escribe 'rutas' o 'perfil'...">
+      </div>
+      <button class="send-btn" onclick="sendMessage()" aria-label="Enviar">
+        <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <div class="navbar">
+    <button class="nav-item" onclick="window.location.href='pantalla1talaramove_main.html'" aria-label="Inicio">
+      <i class="fa-solid fa-house"></i>
+      <span class="nav-label">Inicio</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='rutasdisponibles.html'" aria-label="Rutas">
+      <i class="fa-solid fa-route"></i>
+      <span class="nav-label">Rutas</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='pantalla1talaramove_main.html?open=map'" aria-label="Mapa">
+      <i class="fa-solid fa-map-location-dot"></i>
+      <span class="nav-label">Mapa</span>
+    </button>
+    <button class="nav-item active" onclick="window.location.href='chatinteligente.html'" aria-label="Chat">
+      <i class="fa-solid fa-comments"></i>
+      <span class="nav-label">Chat</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='perfilusuario.html'" aria-label="Perfil">
+      <i class="fa-solid fa-user"></i>
+      <span class="nav-label">Perfil</span>
+    </button>
+  </div>
+
+</div>
+
+<!-- SCRIPTS -->
+<script>
+const chatContainer = document.getElementById("chatContainer");
+const userInput = document.getElementById("userInput");
+
+function sendMessage(){
+    const text = userInput.value.trim();
+    if(text === "") return;
+    
+    addMessage(text, "user");
+    userInput.value = "";
+    
+    setTimeout(() => {
+        generateResponse(text);
+    }, 1000);
+}
+
+function addMessage(text, type){
+    const message = document.createElement("div");
+    message.classList.add("message", type);
+    message.innerHTML = text;
+    chatContainer.appendChild(message);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+function getDynamicPrices() {
+  const hour = new Date().getHours();
+  if (hour >= 6 && hour < 22) {
+    return {negritos: 3, lobitos: 7, organos: 9, alto: 8, tipo: 'normal'};
+  } else if (hour >= 22 && hour < 24) {
+    return {negritos: 5, lobitos: 12, organos: 16, alto: 14, tipo: 'nocturna'};
+  } else {
+    return {negritos: 7, lobitos: 20, organos: 20, alto: 20, tipo: 'madrugada'};
+  }
+}
+
+function generateResponse(text){
+    const lower = text.toLowerCase();
+    let response = "";
+    const prices = getDynamicPrices();
+    
+    // REDIRECT COMMANDS TRIGGER
+    if (lower.includes("ir a perfil") || lower.includes("ver perfil") || lower.includes("perfil")) {
+        response = "¡Excelente! Redirigiéndote a tu <strong>Perfil de Usuario</strong>...";
+        addMessage(response, "assistant");
+        setTimeout(() => {
+            window.location.href = "perfilusuario.html";
+        }, 1500);
+        return;
+    }
+    
+    if (lower.includes("rutas") || lower.includes("ver rutas") || lower.includes("mostrar rutas")) {
+        response = "Claro, aquí tienes las rutas operativas en Talara. Redirigiéndote a la sección de <strong>Rutas Disponibles</strong>...";
+        addMessage(response, "assistant");
+        setTimeout(() => {
+            window.location.href = "rutasdisponibles.html";
+        }, 1500);
+        return;
+    }
+
+    if (lower.includes("inicio") || lower.includes("dashboard") || lower.includes("mapa")) {
+        response = "Entendido, volvamos a la **Pantalla de Inicio**...";
+        addMessage(response, "assistant");
+        setTimeout(() => {
+            window.location.href = "pantalla1talaramove_main.html";
+        }, 1500);
+        return;
+    }
+
+    // GENERAL FAQS
+    if(lower.includes("negritos") || lower.includes("tarifa") && lower.includes("negritos")){
+        response = `La tarifa para **Talara → Negritos** es **S/ ${prices.negritos}.00** en tarifa ${prices.tipo}.<br><br>
+        <a class="action-link" href="pantalla1talaramove_main.html?open=tarifas&route=1">🎟️ Reservar viaje ahora</a>`;
+    }
+    else if(lower.includes("lobitos")){
+        response = `La ruta hacia **Lobitos** sale cada 45 minutos y la tarifa actual (${prices.tipo}) es **S/ ${prices.lobitos}.00**.<br><br>
+        <a class="action-link" href="pantalla1talaramove_main.html?open=tarifas&route=2">🎟️ Reservar viaje ahora</a>`;
+    }
+    else if(lower.includes("organos") || lower.includes("órganos")){
+        response = `La tarifa hacia **Los Órganos** en horario ${prices.tipo} es **S/ ${prices.organos}.00**.<br><br>
+        <a class="action-link" href="pantalla1talaramove_main.html?open=tarifas&route=3">🎟️ Reservar viaje ahora</a>`;
+    }
+    else if(lower.includes("alto")){
+        response = `La tarifa hacia **El Alto** en horario ${prices.tipo} es **S/ ${prices.alto}.00**.<br><br>
+        <a class="action-link" href="pantalla1talaramove_main.html?open=tarifas&route=4">🎟️ Reservar viaje ahora</a>`;
+    }
+    else if(lower.includes("horarios") || lower.includes("hora")){
+        response = "Los horarios varían por ruta. Generalmente operamos 24/7 con diferentes tarifas (Normal de 6am a 10pm, Nocturno de 10pm a 12am y Madrugada de 12am a 6am).";
+    }
+    else if(lower.includes("tarifa") || lower.includes("precio") || lower.includes("cuesta")){
+        response = `Nuestras tarifas actuales (horario ${prices.tipo}) son:<br>- Negritos: S/${prices.negritos}<br>- Lobitos: S/${prices.lobitos}<br>- Los Órganos: S/${prices.organos}<br>- El Alto: S/${prices.alto}`;
+    }
+    else if(lower.includes("rápida") || lower.includes("recomienda")){
+        response = `La ruta con mayor tráfico fluido en este momento es **Talara → Negritos**.<br><br>
+        <a class="action-link" href="rutasdisponibles.html">🛣️ Ver panel de rutas</a>`;
+    }
+    else {
+        response = "¡Hola! Para ayudarte mejor, puedes escribir <strong>'rutas'</strong> para ver la lista completa, o preguntar precios de lugares como <strong>'Negritos'</strong>, <strong>'Lobitos'</strong>, <strong>'El Alto'</strong> o <strong>'Los Órganos'</strong>.";
+    }
+    
+    addMessage(response, "assistant");
+}
+
+function quickQuestion(question){
+    userInput.value = question;
+    sendMessage();
+}
+
+userInput.addEventListener("keypress", function(event){
+    if(event.key === "Enter"){
+        sendMessage();
+    }
+});
+</script>
+
+</body>
+</html>

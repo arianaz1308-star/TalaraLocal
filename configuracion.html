@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Configuración – TalaraMove</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --navy:#0D1B35;--navy2:#162040;--navy3:#1d2d50;
+  --orange:#F5A623;--orange2:#E8940F;--orange-lt:rgba(245,166,35,0.12);
+  --white:#fff;--gray:#f0f2f8;--gray2:#e8eaf0;
+  --text:#1a2340;--text2:#5a6480;--text3:#9ba3bc;
+  --green:#10B981;--red:#EF4444;
+  --radius:20px;--radius-sm:14px;
+  --shadow:0 4px 20px rgba(13,27,53,0.08);
+  --shadow-lg:0 12px 36px rgba(13,27,53,0.15);
+}
+body{
+  font-family:'Outfit',sans-serif;
+  background:#1a1a2e;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  padding:16px;
+}
+.phone{
+  width:390px;
+  height:844px;
+  background:var(--gray);
+  border-radius:44px;
+  overflow:hidden;
+  position:relative;
+  box-shadow:0 0 0 10px #0a0a0f,0 30px 80px rgba(0,0,0,0.7);
+  border:1px solid rgba(255,255,255,0.06);
+  display:flex;
+  flex-direction:column;
+}
+
+/* HEADER */
+.header{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy3) 100%);
+  color:white;
+  padding:52px 20px 24px;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  flex-shrink:0;
+}
+.back-btn{
+  width:40px;
+  height:40px;
+  border-radius:12px;
+  background:rgba(255,255,255,0.12);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  cursor:pointer;
+  font-size:18px;
+  transition:all .2s;
+  color:white;
+  border:none;
+}
+.back-btn:hover{
+  background:rgba(255,255,255,0.2);
+}
+.header h1{
+  font-family:'Nunito',sans-serif;
+  font-size:22px;
+  font-weight:900;
+}
+
+/* CONTENT */
+.content-wrapper{
+  flex:1;
+  overflow-y:auto;
+  padding:20px;
+  scrollbar-width:none;
+}
+.content-wrapper::-webkit-scrollbar{
+  display:none;
+}
+
+.panel{
+  background:white;
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  margin-bottom:20px;
+  border:1px solid rgba(13,27,53,0.03);
+}
+
+.section-title{
+  font-family:'Nunito',sans-serif;
+  font-size:16px;
+  font-weight:800;
+  color:var(--navy);
+  padding:16px 20px 8px;
+}
+
+.option{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:16px 20px;
+  border-bottom:1px solid var(--gray2);
+  cursor:pointer;
+  transition:all .2s;
+}
+.option:last-child{
+  border-bottom:none;
+}
+.option-left{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.option-icon-wrap{
+  width:36px;
+  height:36px;
+  border-radius:10px;
+  background:var(--gray);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--navy);
+}
+.option span{
+  font-size:14px;
+  font-weight:600;
+  color:var(--text);
+}
+.option-arrow{
+  color:var(--text3);
+  font-size:14px;
+}
+
+/* SWITCH BUTTON */
+.switch{
+  position:relative;
+  width:46px;
+  height:24px;
+}
+.switch input{
+  opacity:0;
+  width:0;
+  height:0;
+}
+.slider{
+  position:absolute;
+  cursor:pointer;
+  inset:0;
+  background:#ccc;
+  border-radius:24px;
+  transition:all .3s;
+}
+.slider:before{
+  position:absolute;
+  content:"";
+  height:18px;
+  width:18px;
+  left:3px;
+  bottom:3px;
+  background:white;
+  border-radius:50%;
+  transition:all .3s;
+}
+input:checked + .slider{
+  background:var(--orange);
+}
+input:checked + .slider:before{
+  transform:translateX(22px);
+}
+
+/* NAVBAR */
+.navbar{
+  position:absolute;
+  bottom:0;
+  left:0;right:0;
+  height:74px;
+  background:white;
+  display:flex;
+  justify-content:space-around;
+  padding:0 8px 12px;
+  border-top:1px solid var(--gray2);
+  z-index:40;
+}
+.nav-item{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  cursor:pointer;
+  padding:6px 14px;
+  border-radius:12px;
+  transition:all .2s;
+  border:none;
+  background:none;
+  color:var(--text2);
+}
+.nav-item:hover{
+  background:var(--orange-lt);
+}
+.nav-item.active{
+  color:var(--orange);
+}
+.nav-item i{
+  font-size:20px;
+}
+.nav-label{
+  font-size:10px;
+  font-weight:700;
+}
+.nav-item.active .nav-label{
+  color:var(--orange);
+}
+
+/* TOAST */
+#toast {
+  position: absolute;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(13,27,53,0.9);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  display: none;
+  z-index: 100;
+  white-space: nowrap;
+}
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <div class="header">
+    <button class="back-btn" onclick="window.history.back()" aria-label="Volver">
+      <i class="fa-solid fa-arrow-left"></i>
+    </button>
+    <h1>Configuración</h1>
+  </div>
+
+  <div class="content-wrapper">
+    
+    <div class="panel">
+      <div class="section-title">Preferencias</div>
+      
+      <div class="option">
+        <div class="option-left">
+          <div class="option-icon-wrap"><i class="fa-solid fa-moon"></i></div>
+          <span>Modo Oscuro</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" onchange="showToast('Modo oscuro en desarrollo')">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="option">
+        <div class="option-left">
+          <div class="option-icon-wrap"><i class="fa-solid fa-bell"></i></div>
+          <span>Notificaciones Push</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" checked onchange="showToast('Notificaciones actualizadas')">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-title">Accesibilidad</div>
+
+      <div class="option">
+        <div class="option-left">
+          <div class="option-icon-wrap"><i class="fa-solid fa-microphone"></i></div>
+          <span>Asistente de Voz Global</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" checked onchange="showToast('Asistente de voz actualizado')">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="section-title">Acerca de</div>
+
+      <div class="option" onclick="showToast('Versión 2.1.4 (Actualizada)')">
+        <div class="option-left">
+          <div class="option-icon-wrap"><i class="fa-solid fa-code-branch"></i></div>
+          <span>Versión de la App</span>
+        </div>
+        <i class="fa-solid fa-chevron-right option-arrow"></i>
+      </div>
+
+      <div class="option" onclick="showToast('Mostrando términos...')">
+        <div class="option-left">
+          <div class="option-icon-wrap"><i class="fa-solid fa-file-contract"></i></div>
+          <span>Términos y Condiciones</span>
+        </div>
+        <i class="fa-solid fa-chevron-right option-arrow"></i>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- NAVBAR -->
+  <div class="navbar">
+    <button class="nav-item" onclick="window.location.href='pantalla1talaramove_main.html'" aria-label="Inicio">
+      <i class="fa-solid fa-house"></i>
+      <span class="nav-label">Inicio</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='rutasdisponibles.html'" aria-label="Rutas">
+      <i class="fa-solid fa-route"></i>
+      <span class="nav-label">Rutas</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='pantalla1talaramove_main.html?open=map'" aria-label="Mapa">
+      <i class="fa-solid fa-map-location-dot"></i>
+      <span class="nav-label">Mapa</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='chatinteligente.html'" aria-label="Chat">
+      <i class="fa-solid fa-comments"></i>
+      <span class="nav-label">Chat</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='perfilusuario.html'" aria-label="Perfil">
+      <i class="fa-solid fa-user"></i>
+      <span class="nav-label">Perfil</span>
+    </button>
+  </div>
+
+</div>
+
+<script>
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.style.display = 'none', 2000);
+}
+</script>
+</body>
+</html>

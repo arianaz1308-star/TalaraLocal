@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TalaraMove - Tarifas y Horarios</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Inter',sans-serif;
+      -webkit-tap-highlight-color:transparent;
+    }
+
+    body{
+      background:#021b35;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:20px;
+      color:white;
+    }
+
+    .screen{
+      width:100%;
+      max-width:430px;
+      min-height:100vh;
+      background:linear-gradient(180deg,#021b35 0%,#03284d 100%);
+      border-radius:32px;
+      padding:22px 18px 30px;
+      overflow:hidden;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:28px;
+    }
+
+    .back-btn{
+      width:48px;
+      height:48px;
+      border:none;
+      border-radius:16px;
+      background:rgba(255,255,255,0.08);
+      color:white;
+      font-size:1.1rem;
+      cursor:pointer;
+    }
+
+    .title{
+      font-size:1.35rem;
+      font-weight:700;
+    }
+
+    .tab-container{
+      background:rgba(255,255,255,0.08);
+      padding:5px;
+      border-radius:20px;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      margin-bottom:22px;
+    }
+
+    .tab-btn{
+      border:none;
+      padding:15px;
+      border-radius:16px;
+      background:transparent;
+      color:white;
+      font-size:1rem;
+      font-weight:700;
+      cursor:pointer;
+      transition:0.3s ease;
+    }
+
+    .tab-btn.active{
+      background:#ff9800;
+    }
+
+    .content{
+      display:grid;
+      gap:16px;
+    }
+
+    .card{
+      background:white;
+      border-radius:24px;
+      padding:20px;
+      color:#111827;
+      box-shadow:0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .card-title{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:18px;
+    }
+
+    .card-title i{
+      color:#03284d;
+      font-size:1.2rem;
+    }
+
+    .card-title h3{
+      font-size:1.15rem;
+      font-weight:800;
+    }
+
+    .row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      padding:16px 0;
+      border-bottom:1px solid #e5e7eb;
+      gap:12px;
+    }
+
+    .row:last-child{
+      border-bottom:none;
+      padding-bottom:0;
+    }
+
+    .row-info{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      color:#374151;
+      font-size:0.95rem;
+    }
+
+    .row-info i{
+      color:#03284d;
+    }
+
+    .price{
+      font-weight:800;
+      font-size:1rem;
+      color:#03284d;
+    }
+
+    .schedule-grid{
+      display:grid;
+      gap:16px;
+    }
+
+    .schedule-card{
+      border-radius:24px;
+      padding:22px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      box-shadow:0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .schedule-card i{
+      font-size:1.8rem;
+    }
+
+    .schedule-card h4{
+      font-size:1.1rem;
+      font-weight:800;
+      line-height:1.5;
+    }
+
+    .schedule-card p{
+      font-weight:700;
+    }
+
+    .schedule-card span{
+      line-height:1.6;
+      font-size:0.95rem;
+      opacity:0.92;
+    }
+
+    .day{
+      background:#fff4dd;
+      color:#111827;
+    }
+
+    .day i{
+      color:#f59e0b;
+    }
+
+    .night{
+      background:#053f86;
+      color:white;
+    }
+
+    .night i{
+      color:#fde68a;
+    }
+
+    .info{
+      background:#0a4d8f;
+      color:white;
+    }
+
+    .hidden{
+      display:none;
+    }
+
+    @media(max-width:480px){
+      .screen{
+        border-radius:0;
+        padding:18px 14px 30px;
+      }
+
+      body{
+        padding:0;
+      }
+
+      .row{
+        flex-direction:column;
+        align-items:flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="screen">
+
+    <div class="topbar">
+      <button class="back-btn">
+        <i class="fa-solid fa-arrow-left"></i>
+      </button>
+
+      <h1 class="title">Tarifas y horarios</h1>
+
+      <div style="width:48px"></div>
+    </div>
+
+    <div class="tab-container">
+      <button class="tab-btn active" id="tarifasBtn">Tarifas</button>
+      <button class="tab-btn" id="horariosBtn">Horarios</button>
+    </div>
+
+    <div id="tarifasContent" class="content">
+
+      <div class="card">
+        <div class="card-title">
+          <i class="fa-solid fa-route"></i>
+          <h3>Talara → Negritos</h3>
+        </div>
+
+        <div class="row">
+          <div class="row-info">
+            <i class="fa-solid fa-bus"></i>
+            6:00 am - 10:30 pm
+          </div>
+          <div class="price">S/ 3.00</div>
+        </div>
+
+        <div class="row">
+          <div class="row-info">
+            <i class="fa-solid fa-bus"></i>
+            10:30 pm - 12:00 am
+          </div>
+          <div class="price">S/ 5.00</div>
+        </div>
+
+        <div class="row">
+          <div class="row-info">
+            <i class="fa-solid fa-bus"></i>
+            12:00 am - 5:00 am
+          </div>
+          <div class="price">S/ 7.00</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <i class="fa-solid fa-location-dot"></i>
+          <h3>Lobitos · El Alto · Los Órganos</h3>
+        </div>
+
+        <div class="row">
+          <div class="row-info">
+            <i class="fa-solid fa-bus"></i>
+            6:00 am - 10:30 pm
+          </div>
+          <div class="price">S/ 7.00</div>
+        </div>
+
+        <div class="row">
+          <div class="row-info">
+            <i class="fa-solid fa-bus"></i>
+            10:30 pm - 12:00 am
+          </div>
+          <div class="price">S/ 10.00</div>
+        </div>
+
+        <div class="row">
+          <div class="row-info">
+            <i class="fa-solid fa-bus"></i>
+            12:00 am - 5:00 am
+          </div>
+          <div class="price">S/ 20.00</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="horariosContent" class="schedule-grid hidden">
+
+      <div class="schedule-card day">
+        <i class="fa-solid fa-sun"></i>
+        <h4>6:00 am - 10:30 pm</h4>
+        <p>Horario diurno</p>
+        <span>Servicio regular con tarifas normales.</span>
+      </div>
+
+      <div class="schedule-card night">
+        <i class="fa-solid fa-moon"></i>
+        <h4>10:30 pm - 12:00 am</h4>
+        <p>Horario nocturno</p>
+        <span>Tarifa nocturna aplicada desde las 10:30 pm.</span>
+      </div>
+
+      <div class="schedule-card night">
+        <i class="fa-solid fa-moon"></i>
+        <h4>12:00 am - 5:00 am</h4>
+        <p>Horario madrugada</p>
+        <span>Tarifa especial de madrugada.</span>
+      </div>
+
+      <div class="schedule-card info">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>Los horarios pueden variar por tráfico o clima.</span>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const tarifasBtn = document.getElementById('tarifasBtn');
+    const horariosBtn = document.getElementById('horariosBtn');
+    const tarifasContent = document.getElementById('tarifasContent');
+    const horariosContent = document.getElementById('horariosContent');
+
+    tarifasBtn.addEventListener('click', () => {
+      tarifasBtn.classList.add('active');
+      horariosBtn.classList.remove('active');
+      tarifasContent.classList.remove('hidden');
+      horariosContent.classList.add('hidden');
+    });
+
+    horariosBtn.addEventListener('click', () => {
+      horariosBtn.classList.add('active');
+      tarifasBtn.classList.remove('active');
+      horariosContent.classList.remove('hidden');
+      tarifasContent.classList.add('hidden');
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mi Perfil – TalaraMove</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --navy:#0D1B35;--navy2:#162040;--navy3:#1d2d50;
+  --orange:#F5A623;--orange2:#E8940F;--orange-lt:rgba(245,166,35,0.12);
+  --white:#fff;--gray:#f0f2f8;--gray2:#e8eaf0;
+  --text:#1a2340;--text2:#5a6480;--text3:#9ba3bc;
+  --green:#10B981;--red:#EF4444;
+  --radius:20px;--radius-sm:14px;
+  --shadow:0 4px 20px rgba(13,27,53,0.08);
+  --shadow-lg:0 12px 36px rgba(13,27,53,0.15);
+}
+body{
+  font-family:'Outfit',sans-serif;
+  background:#1a1a2e;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  padding:16px;
+}
+.phone{
+  width:390px;
+  height:844px;
+  background:var(--gray);
+  border-radius:44px;
+  overflow:hidden;
+  position:relative;
+  box-shadow:0 0 0 10px #0a0a0f,0 30px 80px rgba(0,0,0,0.7);
+  border:1px solid rgba(255,255,255,0.06);
+  display:flex;
+  flex-direction:column;
+}
+
+/* HEADER */
+.header{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy3) 100%);
+  color:white;
+  padding:52px 20px 24px;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  flex-shrink:0;
+}
+.back-btn{
+  width:40px;
+  height:40px;
+  border-radius:12px;
+  background:rgba(255,255,255,0.12);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  cursor:pointer;
+  font-size:18px;
+  transition:all .2s;
+  color:white;
+  border:none;
+}
+.back-btn:hover{
+  background:rgba(255,255,255,0.2);
+}
+.header h1{
+  font-family:'Nunito',sans-serif;
+  font-size:22px;
+  font-weight:900;
+}
+
+/* PROFILE CARD */
+.profile-card{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy3) 100%);
+  color:white;
+  text-align:center;
+  padding:10px 20px 32px;
+  border-bottom-left-radius:32px;
+  border-bottom-right-radius:32px;
+  box-shadow:var(--shadow-lg);
+  flex-shrink:0;
+}
+.avatar-container{
+  position:relative;
+  width:100px;
+  height:100px;
+  margin:0 auto 16px;
+}
+.profile-avatar{
+  width:100px;
+  height:100px;
+  border-radius:50%;
+  border:3px solid var(--orange);
+  object-fit:cover;
+  box-shadow:0 4px 16px rgba(245,166,35,0.3);
+}
+.avatar-edit{
+  position:absolute;
+  bottom:0;
+  right:0;
+  width:30px;
+  height:30px;
+  background:var(--orange);
+  border-radius:50%;
+  border:2px solid var(--navy);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:12px;
+  color:white;
+  cursor:pointer;
+  transition:all .2s;
+}
+.avatar-edit:hover{
+  transform:scale(1.1);
+}
+.profile-card h2{
+  font-family:'Nunito',sans-serif;
+  font-size:24px;
+  font-weight:900;
+}
+.profile-meta{
+  font-size:13px;
+  color:rgba(255,255,255,0.7);
+  margin-top:6px;
+  display:flex;
+  justify-content:center;
+  gap:12px;
+}
+
+/* PANEL OPTIONS */
+.options-wrapper{
+  flex:1;
+  overflow-y:auto;
+  padding:20px;
+  scrollbar-width:none;
+}
+.options-wrapper::-webkit-scrollbar{
+  display:none;
+}
+.panel{
+  background:white;
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  margin-bottom:20px;
+  border:1px solid rgba(13,27,53,0.03);
+}
+.option{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:16px 20px;
+  border-bottom:1px solid var(--gray2);
+  cursor:pointer;
+  transition:all .2s;
+}
+.option:last-child{
+  border-bottom:none;
+}
+.option:hover{
+  background:rgba(245,166,35,0.05);
+}
+.option-left{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.option-icon-wrap{
+  width:36px;
+  height:36px;
+  border-radius:10px;
+  background:var(--gray);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--navy);
+  transition:all .2s;
+}
+.option:hover .option-icon-wrap{
+  background:var(--orange-lt);
+  color:var(--orange2);
+}
+.option span{
+  font-size:14px;
+  font-weight:600;
+  color:var(--text);
+}
+.option-arrow{
+  color:var(--text3);
+  font-size:14px;
+}
+.logout{
+  color:var(--red) !important;
+}
+.logout .option-icon-wrap{
+  background:rgba(239,68,68,0.1);
+  color:var(--red);
+}
+.option:hover.logout .option-icon-wrap{
+  background:var(--red);
+  color:white;
+}
+
+/* SWITCH BUTTON */
+.switch{
+  position:relative;
+  width:46px;
+  height:24px;
+}
+.switch input{
+  opacity:0;
+  width:0;
+  height:0;
+}
+.slider{
+  position:absolute;
+  cursor:pointer;
+  inset:0;
+  background:#ccc;
+  border-radius:24px;
+  transition:all .3s;
+}
+.slider:before{
+  position:absolute;
+  content:"";
+  height:18px;
+  width:18px;
+  left:3px;
+  bottom:3px;
+  background:white;
+  border-radius:50%;
+  transition:all .3s;
+}
+input:checked + .slider{
+  background:var(--orange);
+}
+input:checked + .slider:before{
+  transform:translateX(22px);
+}
+
+/* FLOATING INFO POPUP */
+.popup{
+  position:absolute;
+  bottom:86px;
+  left:16px;
+  right:16px;
+  background:var(--navy);
+  color:white;
+  padding:16px 20px;
+  border-radius:20px;
+  display:none;
+  box-shadow:0 8px 24px rgba(0,0,0,0.25);
+  animation:fadeUp .3s cubic-bezier(.4,0,.2,1);
+  z-index:90;
+  border:1px solid rgba(255,255,255,0.08);
+}
+.popup h3{
+  color:var(--orange);
+  font-size:16px;
+  font-family:'Nunito',sans-serif;
+  font-weight:900;
+  margin-bottom:4px;
+}
+.popup p{
+  font-size:13px;
+  color:rgba(255,255,255,0.85);
+  line-height:1.5;
+}
+
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(20px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* NAVBAR */
+.navbar{
+  position:absolute;
+  bottom:0;
+  left:0;right:0;
+  height:74px;
+  background:white;
+  display:flex;
+  justify-content:space-around;
+  padding:0 8px 12px;
+  border-top:1px solid var(--gray2);
+  z-index:40;
+}
+.nav-item{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  cursor:pointer;
+  padding:6px 14px;
+  border-radius:12px;
+  transition:all .2s;
+  border:none;
+  background:none;
+  color:var(--text2);
+}
+.nav-item:hover{
+  background:var(--orange-lt);
+}
+.nav-item.active{
+  color:var(--orange);
+}
+.nav-item i{
+  font-size:20px;
+}
+.nav-label{
+  font-size:10px;
+  font-weight:700;
+}
+.nav-item.active .nav-label{
+  color:var(--orange);
+}
+
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <!-- HEADER -->
+  <div class="header">
+    <button class="back-btn" onclick="window.location.href='pantalla1talaramove_main.html'" aria-label="Volver">
+      <i class="fa-solid fa-arrow-left"></i>
+    </button>
+    <h1>Mi Perfil</h1>
+  </div>
+
+  <!-- PROFILE INFO -->
+  <div class="profile-card">
+    <div class="avatar-container">
+      <img src="https://i.pravatar.cc/300?img=33" alt="Foto de perfil de Juan" class="profile-avatar">
+      <div class="avatar-edit" onclick="showInfo('Cargar Foto', 'Función de cámara activa. Selecciona tu foto de perfil.')" aria-label="Editar foto">
+        <i class="fa-solid fa-camera"></i>
+      </div>
+    </div>
+    <h2>Juan Pérez</h2>
+    <div class="profile-meta">
+      <span><i class="fa-solid fa-envelope"></i> juan.perez@gmail.com</span>
+      <span>|</span>
+      <span><i class="fa-solid fa-phone"></i> 987 654 321</span>
+    </div>
+  </div>
+
+  <!-- OPTIONS PANEL -->
+  <div class="options-wrapper">
+    <div class="panel">
+      
+      <!-- Option: Mis viajes -->
+      <div class="option" onclick="showInfo('Mis Viajes', 'Historial: Talara → Negritos (Confirmado hoy 10:30 am). S/ 3.50 pagado con Yape.')">
+        <div class="option-left">
+          <div class="option-icon-wrap"><i class="fa-solid fa-briefcase"></i></div>
+          <span>Mis viajes</span>
+        </div>
+        <i class="fa-solid fa-chevron-right option-arrow"></i>
+      </div>
+
+      <!-- Option: Métodos de pago -->
+      <div class="option" onclick="showInfo('Métodos de Pago', 'Método predeterminado: Yape (987***321). Plin y BCP disponibles.')">
+        <div class="option-left">
+          <div class="option-icon-wrap"><i class="fa-solid fa-credit-card"></i></div>
+          <span>Métodos de pago</span>
+        </div>
+        <i class="fa-solid fa-chevron-right option-arrow"></i>
+      </div>
+
+      <!-- Option: Notificaciones switch -->
+      <div class="option">
+        <div class="option-left">
+          <div class="option-icon-wrap"><i class="fa-solid fa-bell"></i></div>
+          <span>Notificaciones</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" checked id="notificationToggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <!-- Option: Seguridad -->
+      <div class="option" onclick="showInfo('Seguridad', 'Tu cuenta está protegida con autenticación biométrica y PIN de ingreso.')">
+        <div class="option-left">
+          <div class="option-icon-wrap"><i class="fa-solid fa-shield-halved"></i></div>
+          <span>Seguridad y huella</span>
+        </div>
+        <i class="fa-solid fa-chevron-right option-arrow"></i>
+      </div>
+
+      <!-- Option: Soporte -->
+      <div class="option" onclick="window.location.href='centro_ayuda.html'">
+        <div class="option-left">
+          <div class="option-icon-wrap"><i class="fa-solid fa-circle-question"></i></div>
+          <span>Ayuda y soporte</span>
+        </div>
+        <i class="fa-solid fa-chevron-right option-arrow"></i>
+      </div>
+
+      <!-- Option: Cerrar sesión -->
+      <div class="option logout" onclick="logout()">
+        <div class="option-left">
+          <div class="option-icon-wrap"><i class="fa-solid fa-right-from-bracket"></i></div>
+          <span class="logout">Cerrar sesión</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FLOATING POPUP -->
+  <div class="popup" id="popup">
+    <h3 id="popupTitle">Información</h3>
+    <p id="popupText">Detalles...</p>
+  </div>
+
+  <!-- NAVBAR -->
+  <div class="navbar">
+    <button class="nav-item" onclick="window.location.href='pantalla1talaramove_main.html'" aria-label="Inicio">
+      <i class="fa-solid fa-house"></i>
+      <span class="nav-label">Inicio</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='rutasdisponibles.html'" aria-label="Rutas">
+      <i class="fa-solid fa-route"></i>
+      <span class="nav-label">Rutas</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='pantalla1talaramove_main.html?open=map'" aria-label="Mapa">
+      <i class="fa-solid fa-map-location-dot"></i>
+      <span class="nav-label">Mapa</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='chatinteligente.html'" aria-label="Chat">
+      <i class="fa-solid fa-comments"></i>
+      <span class="nav-label">Chat</span>
+    </button>
+    <button class="nav-item active" onclick="window.location.href='perfilusuario.html'" aria-label="Perfil">
+      <i class="fa-solid fa-user"></i>
+      <span class="nav-label">Perfil</span>
+    </button>
+  </div>
+
+</div>
+
+<!-- SCRIPTS -->
+<script>
+let popupTimeout = null;
+
+function showInfo(title, text){
+    const popup = document.getElementById("popup");
+    const popupTitle = document.getElementById("popupTitle");
+    const popupText = document.getElementById("popupText");
+
+    popupTitle.innerText = title;
+    popupText.innerText = text;
+
+    popup.style.display = "block";
+
+    clearTimeout(popupTimeout);
+    popupTimeout = setTimeout(() => {
+        popup.style.display = "none";
+    }, 4000);
+}
+
+// NOTIFICATION TOGGLE
+const toggle = document.getElementById("notificationToggle");
+toggle.addEventListener("change", function(){
+    if(this.checked){
+        showInfo("Notificaciones", "Las alertas y avisos de llegada han sido activados.");
+    } else {
+        showInfo("Notificaciones", "Notificaciones en silencio. No recibirás alertas de buses en ruta.");
+    }
+});
+
+// LOGOUT
+function logout(){
+    showInfo("Cerrando sesión", "Guardando tus configuraciones de TalaraMove... Redirigiendo.");
+    setTimeout(() => {
+        window.location.href = "INICIODESESIONtalaramove (1).html";
+    }, 1800);
+}
+</script>
+
+</body>
+</html>

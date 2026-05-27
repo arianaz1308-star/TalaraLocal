@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Horarios – TalaraMove</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Outfit:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{
+  --navy:#0D1B35;--navy2:#162040;--navy3:#1d2d50;
+  --orange:#F5A623;--orange2:#E8940F;--orange-lt:rgba(245,166,35,0.12);
+  --white:#fff;--gray:#f0f2f8;--gray2:#e8eaf0;
+  --text:#1a2340;--text2:#5a6480;--text3:#9ba3bc;
+  --green:#10B981;--red:#EF4444;
+  --radius:20px;--radius-sm:14px;
+  --shadow:0 4px 20px rgba(13,27,53,0.08);
+  --shadow-lg:0 12px 36px rgba(13,27,53,0.15);
+}
+body{
+  font-family:'Outfit',sans-serif;
+  background:#1a1a2e;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  padding:16px;
+}
+.phone{
+  width:390px;
+  height:844px;
+  background:var(--gray);
+  border-radius:44px;
+  overflow:hidden;
+  position:relative;
+  box-shadow:0 0 0 10px #0a0a0f,0 30px 80px rgba(0,0,0,0.7);
+  border:1px solid rgba(255,255,255,0.06);
+  display:flex;
+  flex-direction:column;
+}
+
+/* HEADER */
+.header{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--navy3) 100%);
+  color:white;
+  padding:52px 20px 24px;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  flex-shrink:0;
+}
+.back-btn{
+  width:40px;
+  height:40px;
+  border-radius:12px;
+  background:rgba(255,255,255,0.12);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  cursor:pointer;
+  font-size:18px;
+  transition:all .2s;
+  color:white;
+  border:none;
+}
+.back-btn:hover{
+  background:rgba(255,255,255,0.2);
+}
+.header h1{
+  font-family:'Nunito',sans-serif;
+  font-size:22px;
+  font-weight:900;
+}
+
+/* CONTENT */
+.content-wrapper{
+  flex:1;
+  overflow-y:auto;
+  padding:20px 20px 100px;
+  scrollbar-width:none;
+}
+.content-wrapper::-webkit-scrollbar{
+  display:none;
+}
+
+.section-title{
+  font-family:'Nunito',sans-serif;
+  font-size:18px;
+  font-weight:800;
+  color:var(--navy);
+  margin-bottom:14px;
+}
+
+.schedule-card{
+  background:white;
+  border-radius:var(--radius);
+  padding:20px;
+  box-shadow:var(--shadow);
+  margin-bottom:16px;
+  border:1px solid rgba(13,27,53,0.03);
+}
+
+.schedule-header{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-bottom:12px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--gray2);
+}
+
+.schedule-icon{
+  width:40px;
+  height:40px;
+  background:var(--orange-lt);
+  color:var(--orange);
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:20px;
+}
+
+.schedule-title{
+  font-family:'Nunito',sans-serif;
+  font-size:16px;
+  font-weight:800;
+  color:var(--navy);
+}
+
+.schedule-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:8px 0;
+  font-size:14px;
+}
+
+.schedule-time{
+  font-weight:700;
+  color:var(--text);
+}
+
+.schedule-desc{
+  color:var(--text2);
+  text-align:right;
+}
+
+/* NAVBAR */
+.navbar{
+  position:absolute;
+  bottom:0;
+  left:0;right:0;
+  height:74px;
+  background:white;
+  display:flex;
+  justify-content:space-around;
+  padding:0 8px 12px;
+  border-top:1px solid var(--gray2);
+  z-index:40;
+}
+.nav-item{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  cursor:pointer;
+  padding:6px 14px;
+  border-radius:12px;
+  transition:all .2s;
+  border:none;
+  background:none;
+  color:var(--text2);
+}
+.nav-item:hover{
+  background:var(--orange-lt);
+}
+.nav-item.active{
+  color:var(--orange);
+}
+.nav-item i{
+  font-size:20px;
+}
+.nav-label{
+  font-size:10px;
+  font-weight:700;
+}
+.nav-item.active .nav-label{
+  color:var(--orange);
+}
+
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <div class="header">
+    <button class="back-btn" onclick="window.history.back()" aria-label="Volver">
+      <i class="fa-solid fa-arrow-left"></i>
+    </button>
+    <h1>Horarios del Día</h1>
+  </div>
+
+  <div class="content-wrapper">
+    
+    <div class="section-title">Horarios por Destino</div>
+
+    <div class="schedule-card">
+      <div class="schedule-header">
+        <div class="schedule-icon"><i class="fa-solid fa-sun"></i></div>
+        <div class="schedule-title">Horario Normal (Día)</div>
+      </div>
+      <div class="schedule-row">
+        <span class="schedule-time">6:00 AM - 10:00 PM</span>
+        <span class="schedule-desc">Salidas cada 15-30 min</span>
+      </div>
+      <div class="schedule-row">
+        <span class="schedule-time">Tarifas</span>
+        <span class="schedule-desc">Desde S/ 3.00</span>
+      </div>
+    </div>
+
+    <div class="schedule-card">
+      <div class="schedule-header">
+        <div class="schedule-icon" style="background:rgba(22,32,64,0.1); color:var(--navy);"><i class="fa-solid fa-moon"></i></div>
+        <div class="schedule-title">Horario Nocturno</div>
+      </div>
+      <div class="schedule-row">
+        <span class="schedule-time">10:00 PM - 12:00 AM</span>
+        <span class="schedule-desc">Salidas cada 45 min</span>
+      </div>
+      <div class="schedule-row">
+        <span class="schedule-time">Tarifas</span>
+        <span class="schedule-desc">Desde S/ 5.00</span>
+      </div>
+    </div>
+
+    <div class="schedule-card">
+      <div class="schedule-header">
+        <div class="schedule-icon" style="background:rgba(29,45,80,0.1); color:var(--navy3);"><i class="fa-solid fa-star"></i></div>
+        <div class="schedule-title">Horario Madrugada</div>
+      </div>
+      <div class="schedule-row">
+        <span class="schedule-time">12:00 AM - 6:00 AM</span>
+        <span class="schedule-desc">Salidas cada 60 min</span>
+      </div>
+      <div class="schedule-row">
+        <span class="schedule-time">Tarifas</span>
+        <span class="schedule-desc">Desde S/ 7.00</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- NAVBAR -->
+  <div class="navbar">
+    <button class="nav-item" onclick="window.location.href='pantalla1talaramove_main.html'" aria-label="Inicio">
+      <i class="fa-solid fa-house"></i>
+      <span class="nav-label">Inicio</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='rutasdisponibles.html'" aria-label="Rutas">
+      <i class="fa-solid fa-route"></i>
+      <span class="nav-label">Rutas</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='pantalla1talaramove_main.html?open=map'" aria-label="Mapa">
+      <i class="fa-solid fa-map-location-dot"></i>
+      <span class="nav-label">Mapa</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='chatinteligente.html'" aria-label="Chat">
+      <i class="fa-solid fa-comments"></i>
+      <span class="nav-label">Chat</span>
+    </button>
+    <button class="nav-item" onclick="window.location.href='perfilusuario.html'" aria-label="Perfil">
+      <i class="fa-solid fa-user"></i>
+      <span class="nav-label">Perfil</span>
+    </button>
+  </div>
+
+</div>
+
+</body>
+</html>

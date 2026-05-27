@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Talara Move - Voz Accesible</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="phone">
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <h1>
+            Asistente de voz accesible
+        </h1>
+
+        <p>
+            Tu guía auditiva para movilizarte con seguridad
+        </p>
+
+        <div class="audio-status">
+            <i class="fa-solid fa-volume-high"></i>
+            Audio activo
+        </div>
+
+    </div>
+
+    <!-- MICRÓFONO -->
+
+    <div class="voice-container">
+
+        <div class="voice-circle" id="micButton">
+            <i class="fa-solid fa-microphone"></i>
+        </div>
+
+        <div class="status" id="statusText">
+            Te escucho...
+        </div>
+
+        <div class="dynamic-text" id="dynamicText">
+            Presiona dos veces el botón de volumen para hablar
+        </div>
+
+        <!-- ESTADOS -->
+
+        <div class="states">
+
+            <div class="state active" id="listenState">
+                Escuchando
+            </div>
+
+            <div class="state" id="processState">
+                Procesando
+            </div>
+
+            <div class="state" id="responseState">
+                Respondiendo
+            </div>
+
+            <div class="state" id="actionState">
+                Ejecutando
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- TARJETA -->
+
+    <div class="bottom-card">
+
+        <i class="fa-solid fa-headphones"></i>
+
+        <div>
+
+            <h2>
+                Modo accesible activado
+            </h2>
+
+            <p>
+                Asistencia por voz disponible 24/7
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- FUNCIONALIDADES -->
+
+<script>
+
+const dynamicText = document.getElementById("dynamicText");
+const statusText = document.getElementById("statusText");
+
+const listenState = document.getElementById("listenState");
+const processState = document.getElementById("processState");
+const responseState = document.getElementById("responseState");
+const actionState = document.getElementById("actionState");
+
+function resetStates(){
+    listenState.classList.remove("active");
+    processState.classList.remove("active");
+    responseState.classList.remove("active");
+    actionState.classList.remove("active");
+}
+
+/* BIENVENIDA AUTOMÁTICA */
+
+window.onload = () => {
+
+    const welcome = new SpeechSynthesisUtterance(
+        "Bienvenido a Talara Move. Tu asistente accesible está listo."
+    );
+
+    welcome.lang = "es-ES";
+
+    speechSynthesis.speak(welcome);
+
+};
+
+/* RECONOCIMIENTO DE VOZ */
+
+const SpeechRecognition =
+window.SpeechRecognition ||
+window.webkitSpeechRecognition;
+
+const recognition = new SpeechRecognition();
+
+recognition.lang = "es-ES";
+recognition.continuous = false;
+recognition.interimResults = false;
+
+/* ACTIVAR ESCUCHA */
+
+document.getElementById("micButton")
+.addEventListener("click", () => {
+
+    resetStates();
+
+    listenState.classList.add("active");
+
+    statusText.innerText = "Te escucho...";
+
+    dynamicText.innerText =
+    "Habla ahora para solicitar una ruta";
+
+    recognition.start();
+
+});
+
+/* RECIBIR VOZ */
+
+recognition.onresult = (event) => {
+
+    const command =
+    event.results[0][0].transcript.toLowerCase();
+
+    resetStates();
+
+    processState.classList.add("active");
+
+    statusText.innerText = "Procesando...";
+
+    dynamicText.innerText =
+    "Analizando solicitud";
+
+    setTimeout(() => {
+
+        processCommand(command);
+
+    }, 2000);
+
+};
+
+/* COMANDOS */
+
+function getDynamicPrices() {
+  const hour = new Date().getHours();
+  if (hour >= 6 && hour < 22) {
+    return {negritos: 3, lobitos: 7, organos: 9, alto: 8, tipo: 'normal'};
+  } else if (hour >= 22 && hour < 24) {
+    return {negritos: 5, lobitos: 12, organos: 16, alto: 14, tipo: 'nocturna'};
+  } else {
+    return {negritos: 7, lobitos: 20, organos: 20, alto: 20, tipo: 'madrugada'};
+  }
+}
+
+function processCommand(command){
+
+    resetStates();
+    responseState.classList.add("active");
+    statusText.innerText = "Respondiendo...";
+
+    let response = "";
+    let action = null;
+    const prices = getDynamicPrices();
+
+    if(command.includes("negrito") || command.includes("negritos")){
+        response = `La tarifa a Negritos es de ${prices.negritos} soles en horario ${prices.tipo}.`;
+        action = () => window.location.href = 'pantalla1talaramove_main.html?open=tarifas&route=1';
+    }
+    else if(command.includes("lobito") || command.includes("lobitos")){
+        response = `La ruta hacia Lobitos tiene una tarifa de ${prices.lobitos} soles en horario ${prices.tipo}.`;
+        action = () => window.location.href = 'pantalla1talaramove_main.html?open=tarifas&route=2';
+    }
+    else if(command.includes("órgano") || command.includes("organo") || command.includes("organos")){
+        response = `La ruta hacia Los Órganos cuesta ${prices.organos} soles en horario ${prices.tipo}.`;
+        action = () => window.location.href = 'pantalla1talaramove_main.html?open=tarifas&route=3';
+    }
+    else if(command.includes("alto")){
+        response = `La tarifa hacia El Alto es de ${prices.alto} soles en horario ${prices.tipo}.`;
+        action = () => window.location.href = 'pantalla1talaramove_main.html?open=tarifas&route=4';
+    }
+    else if(command.includes("perfil")){
+        response = "Abriendo perfil del usuario.";
+        action = () => window.location.href = 'perfilusuario.html';
+    }
+    else if(command.includes("ruta") || command.includes("rutas")){
+        response = "Mostrando rutas disponibles.";
+        action = () => window.location.href = 'rutasdisponibles.html';
+    }
+    else if(command.includes("inicio") || command.includes("menú")){
+        response = "Volviendo al menú principal.";
+        action = () => window.location.href = 'pantalla1talaramove_main.html';
+    }
+    else{
+        response = "No entendí tu solicitud. Por favor, pregunta por una ruta o destino válido.";
+    }
+
+    dynamicText.innerText = response;
+
+    const speech = new SpeechSynthesisUtterance(response);
+    speech.lang = "es-ES";
+    speechSynthesis.speak(speech);
+
+    setTimeout(() => {
+        resetStates();
+        actionState.classList.add("active");
+        statusText.innerText = "Acción ejecutada";
+        if(action) action();
+    }, 3000);
+}
+
+// Global volume double click logic
+let volKeyCount = 0;
+let volKeyTimer = null;
+window.addEventListener('keyup', (e) => {
+    if(e.key === 'AudioVolumeUp' || e.key === 'AudioVolumeDown' || e.key.toLowerCase() === 'v'){
+        volKeyCount++;
+        clearTimeout(volKeyTimer);
+        if(volKeyCount >= 2){
+            volKeyCount = 0;
+            // Activate mic
+            document.getElementById("micButton").click();
+        } else {
+            volKeyTimer = setTimeout(() => { volKeyCount = 0; }, 500);
+        }
+    }
+});
+
+</script>
+
+</body>
+</html>
